@@ -1,0 +1,118 @@
+<!doctype html>
+<!--
+THESIS: A stage cue and a loudness meter, not a stats dashboard.
+OWN-WORLD: Ink-blue scoreboard, flat amber signal marks, and quiet blue-gray rules.
+STORY: Name the team, tap to count in, then cue the crowd on GO. Read the rankings after the round.
+FIRST VIEWPORT: Wordmark above a broad meter with a large clock and full-width start control; standings beside it on wide screens and below it on phones.
+FORM: A portable stage console. The working instrument, not a marketing hero, leads.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a28">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Compare hackathon crowd reactions with a timed, on-device loudness meter.">
+  <title>Applausometer</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <img src="./mark.svg" width="36" height="36" alt="">
+      <h1>Applausometer</h1>
+      <a class="mast-note" href="./room.html">Room display <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="console" aria-labelledby="round-title">
+        <div class="section-head">
+          <h2 id="round-title">Round meter</h2>
+          <span id="round-state" class="state" data-phase="idle">Ready</span>
+        </div>
+        <div class="instrument">
+          <div class="clock">
+            <span id="clock-label" class="instrument-label">Round time</span>
+            <div class="clock-reading"><span id="clock-value" aria-hidden="true">08</span><span class="seconds" aria-hidden="true">s</span></div>
+          </div>
+          <div class="signal" aria-hidden="true">
+            <div class="instrument-label">Crowd level</div>
+            <div id="segments" class="segments"></div>
+            <div class="scale"><span>Quiet</span><span>Loud</span></div>
+          </div>
+        </div>
+        <p id="cue" class="cue" aria-live="polite">Start a round, then cue the crowd at “Go!”</p>
+        <form id="round-form">
+          <div class="entry">
+            <label for="team">Team name</label>
+            <input id="team" name="team" type="text" maxlength="48" autocomplete="off" enterkeyhint="go" placeholder="e.g. Team Orbit" aria-describedby="cue">
+          </div>
+          <button id="start" type="submit" class="primary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></svg>
+            <span>Start round</span>
+          </button>
+          <button id="cancel" type="button" class="secondary cancel" hidden>Cancel round</button>
+        </form>
+        <p class="round-note">Keep the phone in the same spot for every team.</p>
+        <p id="pair-note" class="round-note" hidden>Paired mode. <a href="./index.html">Use this phone only</a></p>
+        <noscript><p class="warning">Enable JavaScript to run the microphone and scoreboard.</p></noscript>
+      </section>
+
+      <section id="phone-leaderboard" class="leaderboard" aria-labelledby="leaderboard-title">
+        <div class="section-head">
+          <h2 id="leaderboard-title">Leaderboard</h2>
+          <span id="count" class="count">0 teams</span>
+        </div>
+        <div id="empty" class="empty">
+          <svg width="52" height="45" viewBox="0 0 52 45" fill="none" aria-hidden="true"><path d="M2 42h48M6 38V21h12v17m2 0V5h12v33m2 0V27h12v11M24 13h4M10 28h4m24 6h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <p>No scores yet</p>
+          <span>Finish a round to put a team on the board.</span>
+        </div>
+        <div id="standings" hidden>
+          <p id="leader-callout" class="leader-callout"></p>
+          <table>
+            <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Score</th></tr></thead>
+            <tbody id="results"></tbody>
+          </table>
+        </div>
+        <div class="leaderboard-foot">
+          <span id="save-note" aria-live="polite">Results stay in this browser.</span>
+          <button id="reset" type="button" class="text-button" disabled>Clear scores</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <details id="join-room">
+        <summary>Pair with a room display</summary>
+        <form id="join-form" class="join-form">
+          <div class="entry">
+            <label for="join-code">Room code</label>
+            <input id="join-code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="join-feedback" required>
+          </div>
+          <button type="submit" class="secondary">Connect</button>
+        </form>
+        <p id="join-feedback" aria-live="polite">Enter the code shown on the laptop before sharing its screen.</p>
+      </details>
+      <details>
+        <summary>How scoring works</summary>
+        <p>Every team gets 8 seconds. Higher scores mean a louder crowd over the whole round. The meter hears cheering, clapping, and other sounds. Scores are relative, not calibrated decibels, and your phone or browser may adjust the microphone. Keep the same phone, browser, and placement for everyone.</p>
+        <p>The microphone is used only around each round. No audio is saved or sent anywhere.</p>
+      </details>
+    </footer>
+  </div>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form method="dialog">
+      <h2 id="reset-title">Clear all scores?</h2>
+      <p>This removes every team from this browser’s leaderboard and cannot be undone.</p>
+      <div class="dialog-actions">
+        <button class="secondary" value="keep" autofocus>Keep scores</button>
+        <button class="primary" value="clear">Clear scores</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

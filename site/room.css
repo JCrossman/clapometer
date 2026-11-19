@@ -1,0 +1,68 @@
+.room-shell { max-width: 90rem; }
+.room-shell .masthead { flex-wrap: wrap; }
+#present { margin-inline-start: auto; }
+.room-shell .mast-note + button { margin-inline-start: 0; }
+.room-shell main { grid-template-columns: minmax(0, 1fr); }
+.room-shell button:disabled:not(.text-button) { opacity: .62; }
+.room-shell a { color: var(--text); text-underline-offset: .2em; }
+.room-shell a:hover { color: var(--amber); }
+
+.stage-team {
+  margin-block: .8rem 1rem;
+  font-size: clamp(1.75rem, 3.65vw, 3.7rem);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+.room-stage .cue { min-height: 2.75em; margin-bottom: 0; }
+.room-stage .instrument { grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr); }
+.room-stage .clock { min-width: 0; }
+.room-stage #clock-value { font-size: clamp(2.6rem, 6vw, 5.75rem); }
+.room-stage .segments { height: clamp(2.25rem, 6vw, 5rem); }
+.room-stage .scale { font-size: .75rem; }
+.room-board th:first-child { width: 4.5rem; }
+.room-board th:last-child { width: 5.25rem; }
+.clip-note { display: block; color: var(--muted); font-size: .75rem; font-weight: 500; }
+
+.team-form { margin-top: 1rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: end; }
+.room-feedback { margin-block: .625rem; color: var(--muted); font-size: .875rem; overflow-wrap: anywhere; }
+.room-feedback:empty { margin: 0; }
+.room-feedback[data-error] { color: var(--danger); }
+.team-list { list-style: none; margin: 0; padding: 0; }
+.team-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .375rem .75rem;
+  border-top: 1px solid var(--line);
+  padding-block: .5rem;
+}
+.roster-name { flex: 1 1 8rem; font-weight: 650; overflow-wrap: anywhere; }
+.roster-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+.roster-actions .secondary { min-height: 2.75rem; padding: .375rem .75rem; }
+.pair-link-row { display: flex; gap: .5rem; }
+.pair-link-row input { min-width: 0; }
+.pair-link-row button { flex: none; }
+.pair-sharing { margin-block: 1rem; }
+#room-code { color: var(--amber); margin-inline-start: .5em; letter-spacing: .065em; font-size: 1em; }
+.room-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+
+.presenting .room-management { display: none; }
+.presenting .stage-team { font-size: clamp(2.2rem, 5.5vw, 6rem); }
+.presenting .room-stage .cue { font-size: clamp(1rem, 1.8vw, 1.45rem); }
+.presenting .room-stage .segments { height: clamp(3rem, 9vw, 8rem); }
+.presenting .room-board td { font-size: clamp(1rem, 1.55vw, 1.35rem); }
+
+@media (min-width: 56rem) {
+  .room-shell main { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+}
+@media (max-width: 32rem) {
+  .room-shell .masthead { column-gap: .5rem; }
+  .room-shell .mast-note + button { margin-inline-start: auto; }
+  #present { padding-inline: .65rem; }
+}
+@media (max-width: 24rem) {
+  .team-form, .pair-link-row { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
