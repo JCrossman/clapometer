@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edcc43">
-  <meta name="description" content="Queue teams, pair a measuring phone, and show live applause scores on the room display.">
+  <meta name="description" content="Measure audience reactions with your laptop or an optional paired phone, and show the live leaderboard.">
   <title>Room display · Applausometer</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
@@ -46,8 +46,19 @@
             <div class="scale"><span>Quiet</span><span>Loud</span></div>
           </div>
         </div>
-        <p id="cue" class="cue" role="status">Pair a phone and queue a team to begin.</p>
-        <noscript><p class="warning">Enable JavaScript to pair a phone and manage the scoreboard.</p></noscript>
+        <p id="cue" class="cue" role="status">Add a team below, then queue it to start a round.</p>
+        <div class="stage-actions">
+          <div class="entry" id="stage-picker">
+            <label for="stage-next">Next team</label>
+            <select id="stage-next" disabled><option value="">No unscored teams</option></select>
+          </div>
+          <div class="stage-buttons">
+            <button type="button" class="primary" id="stage-start" disabled>Start round</button>
+            <button type="button" class="secondary" id="stage-cancel" hidden>Cancel round</button>
+          </div>
+        </div>
+        <p class="round-note"><span id="stage-mic">Laptop microphone</span> · Keep the same mic and placement for each team.</p>
+        <noscript><p class="warning">Enable JavaScript to use the microphone and scoreboard.</p></noscript>
       </section>
 
       <section class="leaderboard room-board" aria-labelledby="leaderboard-title">
@@ -85,7 +96,7 @@
           </div>
           <button type="submit" class="primary">Add team</button>
         </form>
-        <p id="team-feedback" class="room-feedback" role="status">Queue one unscored team at a time. Start each round on the phone.</p>
+        <p id="team-feedback" class="room-feedback" role="status">Add your teams here. You can queue them from the round meter without leaving presentation view.</p>
         <ul id="teams" class="team-list" aria-label="Team roster"></ul>
       </section>
 
@@ -94,7 +105,7 @@
           <h2 id="pair-title">Measuring phone</h2>
           <span id="pair-state" class="state" data-phase="idle">Room closed</span>
         </div>
-        <p id="pair-feedback" class="room-feedback" role="status">Open a room to get a link for one phone.</p>
+        <p id="pair-feedback" class="room-feedback" role="status">Optional. Open a room to measure with a phone instead of this laptop.</p>
         <div id="pair-sharing" class="entry pair-sharing" hidden>
           <p>Room code <code id="room-code"></code></p>
           <label for="pair-link">Phone pairing link</label>
@@ -105,7 +116,7 @@
           <p id="copy-feedback" class="room-feedback" role="status"></p>
         </div>
         <div class="room-actions">
-          <button id="open-room" class="primary" type="button">Open room</button>
+          <button id="open-room" class="secondary" type="button">Open room</button>
           <button id="end-room" class="secondary" type="button" hidden>End room</button>
         </div>
       </section>
@@ -114,10 +125,11 @@
     <footer class="room-management">
       <details>
         <summary>About pairing and scoring</summary>
-        <p>The phone measures each team for 8 seconds, after a 3-second countdown. Use the same phone, browser, and placement for every team. Scores compare crowd loudness; they are not calibrated decibels.</p>
+        <p>The laptop or paired phone measures for 8 seconds after a 3-second countdown. Keep the same microphone, browser, and placement for every team. Scores compare crowd loudness; they are not calibrated decibels.</p>
+        <p>Video-call and screensharing apps such as Teams can process sound or use the microphone at the same time. Test with your actual sharing setup; on a recording error, try closing the other microphone app or using a paired phone.</p>
         <p>The phone sends the round state, level, and score over WebRTC, not microphone audio. Public PeerJS signaling and a STUN server help the devices connect. There is no TURN relay, so some networks block pairing. Share the link only with the measuring phone.</p>
       </details>
-      <a href="./index.html">Use the meter without pairing</a>
+      <a href="./index.html">Open the standalone phone meter</a>
     </footer>
   </div>
 

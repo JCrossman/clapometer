@@ -1,4 +1,5 @@
 import { COUNTDOWN_SECONDS, ROUND_SECONDS, rankScores, teamName } from './measure.mjs';
+import { captureRound } from './microphone.mjs';
 import { hostRoom, newRoomCode } from './pair.mjs';
 
 const $ = id => document.getElementById(id);
@@ -12,7 +13,7 @@ const phaseLabels = { idle: 'Standby', queued: 'Team queued', arming: 'Starting 
 
 let room, code, pairing = 'closed';
 let selection, phase = 'idle', displayedName = 'No team queued';
-let pendingConfirmation, clearTimer;
+let pendingConfirmation, clearTimer, localCapture;
 let lit = 0;
 const segments = Array.from({ length: 20 }, () => {
   const bar = document.createElement('span');
@@ -120,6 +121,17 @@ function action(label, team, css, callback, disabled = false) {
 }
 
 function renderTeams() {
+  const chooser = $('stage-next');
+  const remaining = teams.filter(team => team.score === null);
+  chooser.replaceChildren(new Option(remaining.length ? 'Choose a team to queue' : 'No unscored teams', ''));
+  remaining.forEach(team => chooser.add(new Option(team.name, team.id)));
+  chooser.value = selection?.teamId ?? '';
+  chooser.disabled = !remaining.length || roundIsActive(phase) || Boolean(room && selection);
+  $('stage-start').hidden = Boolean(room) || Boolean(localCapture);
+  $('stage-start').disabled = !selection || roundIsActive(phase);
+  $('stage-cancel').hidden = !localCapture;
+  $('stage-mic').textContent = room ? 'Paired phone microphone' : 'Laptop microphone';
+  $('open-room').disabled = Boolean(localCapture) || pairing === 'connecting';
   $('team-count').textContent = `${teams.length} ${teams.length === 1 ? 'team' : 'teams'}`;
   $('reset').disabled = Boolean(selection) || !teams.some(team => team.score !== null);
   $('teams').replaceChildren(...teams.map(team => {
@@ -156,7 +168,6 @@ function setPairing(state, detail = '') {
   $('pair-feedback').toggleAttribute('data-error', ['disconnected', 'error'].includes(state));
   $('pair-sharing').hidden = !code || !['waiting', 'connected', 'disconnected'].includes(state);
   $('open-room').disabled = state === 'connecting';
-  $('open-room').className = state === 'closed' || state === 'error' ? 'primary' : 'secondary';
   $('open-room').textContent = state === 'closed' ? 'Open room' : state === 'error' ? 'Try a new room' : 'New link';
   $('end-room').hidden = !room;
   if ($('pair-sharing').hidden) {
@@ -188,16 +199,20 @@ function offer() {
 }
 
 function showQueue() {
-  showRound('queued', pairing === 'connected' ? 'Tap Start round on the phone.' : 'Pair the phone to start this round.', selection.name);
+  const cue = room
+    ? pairing === 'connected' ? 'Tap Start round on the phone.' : 'Pair the phone to start this round, or end the room to use the laptop.'
+    : 'Start round, then cue the crowd at “Go!”';
+  showRound('queued', cue, selection.name);
 }
 
-function queue(team) {
+function queue(team, fromStage = false) {
   if (selection || team.score !== null) return;
   selection = { teamId: team.id, name: team.name, id: freshId(), offered: false, clearing: false };
   showQueue();
   offer();
   renderTeams();
-  $('deselect')?.focus();
+  const focus = fromStage && !room ? $('stage-start') : $('deselect');
+  if (focus?.getClientRects().length) focus.focus({ preventScroll: true });
 }
 
 function clearSelection() {
@@ -233,7 +248,7 @@ function deselect() {
 
 function onMessage(data) {
   if (pairing !== 'connected' || !selection?.offered || data?.id !== selection.id) return;
-  const { name, teamId } = selection;
+  const { name } = selection;
   if (data.type === 'team-cleared' && selection.clearing && !roundIsActive(phase)) {
     completeDeselect();
   } else if (data.type === 'phase' && ['arming', 'countdown', 'live', 'idle', 'error'].includes(data.phase)) {
@@ -253,18 +268,77 @@ function onMessage(data) {
     paintMeter(data.level);
     $('clock-value').textContent = formatTime(data.seconds);
   } else if (data.type === 'result' && phase === 'live' && inRange(data.score) && typeof data.clipped === 'boolean') {
-    const team = teams.find(team => team.id === teamId);
-    if (!team || team.score !== null) return;
-    team.score = data.score;
-    team.clipped = data.clipped;
-    clearSelection();
-    showRound('done', `Score: ${data.score} / 100.${data.clipped ? ' The microphone clipped.' : ''}`, name, 0);
-    room.send({ type: 'team', id: null });
-    save();
-    renderScores();
-    renderTeams();
+    completeRound(data);
   }
 }
+
+function completeRound({ score, clipped }) {
+  const team = teams.find(team => team.id === selection?.teamId);
+  if (!team || team.score !== null) return;
+  team.score = score;
+  team.clipped = clipped;
+  clearSelection();
+  showRound('done', `Score: ${score} / 100.${clipped ? ' The microphone clipped.' : ''}`, team.name, 0);
+  room?.send({ type: 'team', id: null });
+  save();
+  renderScores();
+  renderTeams();
+}
+
+$('stage-next').addEventListener('change', event => {
+  const team = teams.find(team => team.id === event.target.value);
+  if (!room && selection && !roundIsActive(phase)) {
+    if (!team) {
+      completeDeselect();
+      $('stage-next').focus({ preventScroll: true });
+      return;
+    }
+    clearSelection();
+  }
+  if (team) queue(team, true);
+});
+
+$('stage-start').addEventListener('click', () => {
+  if (room || localCapture || !selection || roundIsActive(phase)) return;
+  const controller = new AbortController();
+  const { name } = selection;
+  let visibleLevel = 0;
+  localCapture = controller;
+  showRound('arming', 'Allow microphone access if your browser asks.', name);
+  renderTeams();
+  $('stage-cancel').focus({ preventScroll: true });
+  void captureRound(controller.signal, data => {
+    if (localCapture !== controller) return;
+    if (data.type === 'countdown') {
+      showRound('countdown', `Get ready: ${name}`, name, data.seconds);
+    } else if (data.type === 'live') {
+      showRound('live', `Go! Applause for ${name}`, name, data.seconds);
+    } else if (data.type === 'level') {
+      visibleLevel = Math.max(data.level, visibleLevel * 0.8);
+      paintMeter(visibleLevel);
+      $('clock-value').textContent = formatTime(data.seconds);
+    } else if (data.type === 'result' || data.type === 'error') {
+      const restoreFocus = document.activeElement === $('stage-cancel');
+      localCapture = undefined;
+      if (data.type === 'result') {
+        completeRound(data);
+        if (restoreFocus && !$('stage-next').disabled) $('stage-next').focus({ preventScroll: true });
+      } else {
+        showRound('error', data.message, name);
+        renderTeams();
+        if (restoreFocus && !document.hidden) $('stage-start').focus({ preventScroll: true });
+      }
+    }
+  });
+});
+$('stage-cancel').addEventListener('click', () => {
+  if (!localCapture) return;
+  localCapture.abort();
+  localCapture = undefined;
+  showRound('queued', 'Round cancelled. No score was saved.', selection.name);
+  renderTeams();
+  $('stage-start').focus({ preventScroll: true });
+});
 
 function stopRoom() {
   const old = room;
@@ -281,6 +355,7 @@ function stopRoom() {
 }
 
 function openRoom() {
+  if (localCapture) return;
   if (room) stopRoom();
   $('copy-feedback').textContent = '';
   code = newRoomCode();
@@ -313,6 +388,8 @@ function openRoom() {
   });
   room = next;
   setPairing('connecting', 'Connecting to the pairing service…');
+  if (selection) showQueue();
+  renderTeams();
 }
 
 const dialog = $('confirm-dialog');

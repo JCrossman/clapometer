@@ -15,6 +15,15 @@
   overflow-wrap: anywhere;
 }
 .room-stage .cue { min-height: 2.75em; margin-bottom: 0; }
+.stage-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.stage-actions .entry { flex: 1 1 12rem; min-width: 0; }
+.stage-actions select {
+  width: 100%; min-height: 3rem; padding: .5rem .625rem;
+  background: var(--instrument); color: var(--text); border: 1px solid #6c8c75;
+  border-radius: .375rem; font: inherit;
+}
+.stage-actions select:disabled { color: var(--muted); }
+.stage-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
 .room-stage .instrument { grid-template-columns: minmax(4.5rem, auto) minmax(0, 1fr); }
 .room-stage .clock { min-width: 0; }
 .room-stage #clock-value { font-size: clamp(2.6rem, 6vw, 5.75rem); }

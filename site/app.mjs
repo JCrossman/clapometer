@@ -1,4 +1,5 @@
-import { COUNTDOWN_SECONDS, ROUND_SECONDS, rankScores, teamName } from './measure.mjs';
+import { ROUND_SECONDS, rankScores, teamName } from './measure.mjs';
+import { captureRound } from './microphone.mjs';
 
 const $ = id => document.getElementById(id);
 const form = $('round-form');
@@ -100,22 +101,10 @@ function controls() {
   reset.disabled = active || !results.length;
 }
 
-function dispose(active) {
-  clearTimeout(active.watchdog);
-  if (active.node) {
-    active.node.port.onmessage = null;
-    active.node.port.close();
-    active.node.disconnect();
-  }
-  active.source?.disconnect();
-  active.stream?.getTracks().forEach(track => track.stop());
-  if (active.context && active.context.state !== 'closed') active.context.close().catch(error => console.warn(error));
-}
-
 function release(active) {
   if (round !== active) return false;
   round = null;
-  dispose(active);
+  active.capture.abort();
   visibleLevel = 0;
   meter(0);
   controls();
@@ -129,28 +118,11 @@ function interrupt(active, text, cancelled = false) {
   if (wasFocused && !document.hidden && !start.disabled) start.focus({ preventScroll: true });
 }
 
-function micError(error) {
-  switch (error.name) {
-    case 'NotAllowedError':
-    case 'SecurityError':
-      return 'Microphone access was blocked. Allow it in your browser’s site settings, then try again.';
-    case 'NotFoundError':
-      return 'No microphone found. Connect a microphone and try again.';
-    case 'NotReadableError':
-    case 'AbortError':
-      return 'Could not use the microphone. Close other apps using it and try again.';
-    default:
-      return 'Could not start the meter. Try again in Safari or Chrome over HTTPS.';
-  }
-}
-
 function update(active, data) {
   if (round !== active) return;
-  if (document.hidden) {
-    interrupt(active, 'The page was hidden. Keep it open and try the round again.');
-    return;
-  }
-  if (data.type === 'countdown') {
+  if (data.type === 'error') {
+    interrupt(active, data.message);
+  } else if (data.type === 'countdown') {
     show('countdown', 'Get ready', data.seconds, `Get ready: ${active.name}`);
   } else if (data.type === 'live') {
     show('live', 'Measuring', data.seconds, `Go! Applause for ${active.name}`);
@@ -181,58 +153,12 @@ function update(active, data) {
   }
 }
 
-async function begin(name, id) {
-  const active = { name, id };
+function begin(name, id) {
+  const active = { name, id, capture: new AbortController() };
   round = active;
   controls();
   show('arming', 'Starting mic', ROUND_SECONDS, 'Allow microphone access if your browser asks.');
-  try {
-    if (!isSecureContext) {
-      interrupt(active, 'The microphone needs HTTPS. Open the secure site on this phone.');
-      return;
-    }
-    const Context = window.AudioContext || window.webkitAudioContext;
-    if (!Context || !navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) {
-      interrupt(active, 'This browser does not support the live meter. Try Safari or Chrome.');
-      return;
-    }
-    active.context = new Context();
-    const resumed = active.context.resume().then(() => null, error => error);
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, autoGainControl: false, echoCancellation: false, noiseSuppression: false },
-      video: false,
-    });
-    if (round !== active) {
-      stream.getTracks().forEach(track => track.stop());
-      return;
-    }
-    active.stream = stream;
-    active.watchdog = setTimeout(() => {
-      interrupt(active, 'The microphone did not finish in time. Keep this page open and try again.');
-    }, (ROUND_SECONDS + COUNTDOWN_SECONDS + 4) * 1000);
-    for (const track of stream.getAudioTracks()) {
-      for (const event of ['ended', 'mute']) {
-        track.addEventListener(event, () => interrupt(active, 'The microphone was interrupted. Try the round again.'), { once: true });
-      }
-    }
-    const resumeError = await resumed;
-    if (round !== active) return;
-    if (resumeError) throw resumeError;
-    await active.context.audioWorklet.addModule(new URL('./meter-worklet.mjs', import.meta.url));
-    if (round !== active) return;
-    active.source = active.context.createMediaStreamSource(stream);
-    // The node never copies input to output; connecting its silent output keeps the graph running.
-    active.node = new AudioWorkletNode(active.context, 'crowd-meter', { channelCount: 1, channelCountMode: 'explicit' });
-    active.node.port.onmessage = ({ data }) => update(active, data);
-    active.node.addEventListener('processorerror', () => interrupt(active, 'The meter stopped. Try the round again.'), { once: true });
-    active.context.addEventListener('statechange', () => {
-      if (active.context.state !== 'running') interrupt(active, 'Audio was interrupted. Try the round again.');
-    });
-    show('countdown', 'Get ready', COUNTDOWN_SECONDS, `Get ready: ${name}`);
-    active.source.connect(active.node).connect(active.context.destination);
-  } catch (error) {
-    interrupt(active, micError(error));
-  }
+  void captureRound(active.capture.signal, data => update(active, data));
 }
 
 form.addEventListener('submit', event => {
@@ -260,12 +186,6 @@ team.addEventListener('input', () => {
 cancel.addEventListener('click', () => {
   if (round) interrupt(round, 'Round cancelled. No score was saved.', true);
   if (!start.disabled) start.focus();
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && round) interrupt(round, 'The page was hidden. Keep it open and try the round again.');
-});
-window.addEventListener('pagehide', () => {
-  if (round) interrupt(round, 'The page was closed during the round. Try again.');
 });
 reset.addEventListener('click', () => {
   dialog.returnValue = 'keep';
