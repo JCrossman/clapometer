@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111a28">
+  <meta name="theme-color" content="#edcc43">
   <meta name="description" content="Queue teams, pair a measuring phone, and show live applause scores on the room display.">
   <title>Room display · Applausometer</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
@@ -14,8 +14,14 @@
 <body>
   <div class="shell room-shell">
     <header class="masthead">
-      <img src="./mark.svg" width="36" height="36" alt="">
-      <h1>Applausometer</h1>
+      <div class="mast-brand">
+        <img src="./mark.svg" width="36" height="36" alt="">
+        <div class="mast-title">
+          <h1>Applausometer</h1>
+          <p>Climate + Health Hackathon</p>
+        </div>
+      </div>
+      <img class="university-logo" src="./university-of-alberta.jpg" width="980" height="320" alt="University of Alberta">
       <span class="mast-note">Room display</span>
       <button id="present" class="secondary" type="button" aria-pressed="false">Presentation view</button>
     </header>

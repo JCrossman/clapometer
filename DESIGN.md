@@ -1,16 +1,23 @@
 ---
 name: Applausometer
-description: A dark, stage-ready console for measuring and comparing crowd reactions.
+description: A stage-ready crowd meter in the Climate + Health Hackathon colors.
 colors:
-  page: "#111a28"
-  surface: "#192638"
-  instrument: "#101927"
-  line: "#39495e"
-  text: "#f3f5fa"
-  muted: "#b4c1d3"
-  amber: "#ffca68"
-  ink: "#1e1920"
+  page: "#122a20"
+  surface: "#19392a"
+  instrument: "#0e241a"
+  line: "#416450"
+  text: "#f8f8ec"
+  muted: "#bbcdbd"
+  amber: "#edcc43"
+  ink: "#141807"
   danger: "#ffc1af"
+  event-green: "#23462d"
+  signal-idle: "#30503d"
+  control-outline: "#6c8c75"
+  primary-hover: "#ffe478"
+  primary-active: "#ddba30"
+  secondary-hover: "#254533"
+  scrim: "#09180fd6"
 typography:
   body:
     fontFamily: "system-ui, sans-serif"
@@ -78,33 +85,33 @@ components:
 
 **Creative North Star: "The Stage Console"**
 
-Applausometer is a working instrument for a live room: a large, legible clock and segmented level meter lead, while the leaderboard supports the decision after each round. The visual world is a dark ink-blue console with quiet blue-gray structure and a clear amber signal. It favors readable type, deliberate contrast, and controls that remain easy to find on a phone or from across a room.
+Applausometer is a working instrument for a live room: a large, legible clock and segmented level meter lead, while the leaderboard supports the decision after each round. The Climate + Health Hackathon banner supplies the gold masthead, near-black title, tracked event name, and green palette. The forest-green work area keeps controls and live readings easy to find on a phone or from across a room.
 
 The room display extends the same console, palette, and system type into a larger stage view. Its team name, timer, and meter scale up for presentation, while management controls recede when presentation mode is active. The interface remains an instrument first, not a decorative dashboard.
 
 **Key Characteristics:**
-- Ink-blue surfaces with blue-gray rules keep the live instrument calm and legible.
-- Amber carries the active signal, the leading score, and the primary action.
+- Forest-green surfaces with sage rules keep the live instrument legible.
+- Hackathon gold owns the masthead and carries the active signal, leading score, and primary action.
 - A segmented meter, tabular timer, and compact scoreboard make the round readable at a glance.
 
 ## Colors
 
-The palette pairs deep blue-charcoal surfaces and cool pale text with a single warm signal accent; muted blue-gray supports secondary information, and soft apricot marks errors.
+The palette pairs forest-green surfaces and warm white text with hackathon gold; muted sage supports secondary information, and soft apricot marks errors.
 
 ### Primary
-- **Signal Amber:** Reserved for the primary action, live/countdown states, active meter segments, and leading scores.
+- **Hackathon Gold:** The masthead field, primary action, live/countdown states, active meter segments, and leading scores.
 
 ### Neutral
-- **Midnight Blue:** The page canvas behind the working surfaces.
-- **Console Slate:** The default surface for consoles, leaderboard panels, and dialogs.
+- **Deep Forest:** The page canvas behind the working surfaces.
+- **Console Green:** The default surface for consoles, leaderboard panels, and dialogs.
 - **Instrument Ink:** The recessed field behind the clock, meter, and text inputs.
-- **Blue-Gray Rule:** Thin dividers and outlines separating adjacent parts of the console.
-- **Cool White:** Primary text and high-priority links.
-- **Muted Blue-Gray:** Labels, supporting copy, idle states, and secondary counts.
-- **Warm Ink:** Text placed on the amber primary action.
+- **Sage Rule:** Thin dividers and outlines separating adjacent parts of the console.
+- **Warm White:** Primary text and high-priority links on dark green.
+- **Muted Sage:** Labels, supporting copy, idle states, and secondary counts.
+- **Warm Ink:** Title and primary action text on gold; secondary masthead text uses Event Green.
 
 ### Named Rules
-**The Signal-Not-Decoration Rule.** Amber marks a live or leading state and the primary action; keep passive structure in the blue-gray neutrals.
+**The Signal-Not-Decoration Rule.** Outside the masthead, gold marks a live or leading state and the primary action; keep passive structure in the forest-green neutrals.
 
 ## Typography
 
@@ -132,7 +139,7 @@ Spacing uses a compact progression from 4px through 24px, with 40px available fo
 
 ## Elevation & Depth
 
-The system is flat: no box shadows are defined. Depth comes from the contrast between the page canvas, panel surface, and darker inset instrument, reinforced by thin blue-gray borders. Dialogs use a darker translucent backdrop rather than a shadow stack.
+The system is flat: no box shadows are defined. Depth comes from the contrast between the page canvas, panel surface, and darker inset instrument, reinforced by thin sage borders. Dialogs use a darker translucent backdrop rather than a shadow stack.
 
 **The Flat Instrument Rule.** Separate resting surfaces with tone and a fine border, not ornamental shadows.
 
@@ -147,23 +154,23 @@ The form language uses softly rounded rectangular panels, smaller rounded instru
 - **Shape:** Gently rounded corners (6px); controls are at least 48px high.
 - **Primary:** Amber fill with warm-ink text; approximately 10px × 16px inner padding. The round-start action fills its form width.
 - **Hover / Active:** Primary lightens on hover and deepens on press; secondary shifts to a slightly lighter instrument tone.
-- **Focus / Disabled:** A 2px amber focus outline sits 3px outside the control. Disabled primary controls use a subdued slate fill and muted text.
+- **Focus / Disabled:** A 2px gold focus outline sits 3px outside the control, switching to dark green on the gold masthead. Disabled primary controls use a subdued green fill and muted text.
 - **Secondary / Text:** Secondary controls use an outlined dark instrument surface. Text actions remain unfilled and underlined, with amber hover feedback.
 
 ### Cards / Containers
 - **Corner Style:** Rounded console and leaderboard panels (12px), with a rounded instrument inset (8px).
-- **Background:** Panels use console slate; instrument wells use instrument ink.
+- **Background:** Panels use console green; instrument wells use instrument ink.
 - **Shadow Strategy:** Flat; separation comes from tone and a 1px rule.
-- **Border:** Blue-gray outline around major panels and the inset meter.
+- **Border:** Sage outline around major panels and the inset meter.
 - **Internal Padding:** Console padding increases from 14px on phones to 20–24px on wide screens; leaderboard headings and rows keep a tighter rhythm.
 
 ### Inputs / Fields
-- **Style:** Dark instrument surface, 1px blue-gray outline, 6px corners, and at least 48px height.
+- **Style:** Dark instrument surface, 1px sage outline, 6px corners, and at least 48px height.
 - **Focus:** Shared 2px amber outline with 3px offset.
 - **Error / Read-only:** Invalid fields use the soft danger color for their border; read-only fields return to the quiet panel rule.
 
 ### Navigation
-- **Style:** A compact masthead pairs the wordmark with a single context link or display label. Links use the main text color and turn amber on hover; at narrow widths the note shrinks rather than adding a separate navigation bar.
+- **Style:** Both mastheads keep the Applausometer mark and title, with the supplied green University of Alberta logo on its original white background. Keep the two identities separate and let the university logo wrap below the controls at narrow widths.
 
 ### Stage Instrument
 The distinctive meter pairs a tabular countdown with twenty discrete level segments and quiet/loud endpoints. The room display keeps the same instrument but gives the clock and segments more room; presentation mode enlarges the stage information and hides room-management sections.

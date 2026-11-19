@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
 THESIS: A stage cue and a loudness meter, not a stats dashboard.
-OWN-WORLD: Ink-blue scoreboard, flat amber signal marks, and quiet blue-gray rules.
+OWN-WORLD: Hackathon gold masthead, forest-green scoreboard, and gold signal marks.
 STORY: Name the team, tap to count in, then cue the crowd on GO. Read the rankings after the round.
 FIRST VIEWPORT: Wordmark above a broad meter with a large clock and full-width start control; standings beside it on wide screens and below it on phones.
 FORM: A portable stage console. The working instrument, not a marketing hero, leads.
@@ -10,7 +10,7 @@ FORM: A portable stage console. The working instrument, not a marketing hero, le
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111a28">
+  <meta name="theme-color" content="#edcc43">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Compare hackathon crowd reactions with a timed, on-device loudness meter.">
   <title>Applausometer</title>
@@ -21,8 +21,14 @@ FORM: A portable stage console. The working instrument, not a marketing hero, le
 <body>
   <div class="shell">
     <header class="masthead">
-      <img src="./mark.svg" width="36" height="36" alt="">
-      <h1>Applausometer</h1>
+      <div class="mast-brand">
+        <img src="./mark.svg" width="36" height="36" alt="">
+        <div class="mast-title">
+          <h1>Applausometer</h1>
+          <p>Climate + Health Hackathon</p>
+        </div>
+      </div>
+      <img class="university-logo" src="./university-of-alberta.jpg" width="980" height="320" alt="University of Alberta">
       <a class="mast-note" href="./room.html">Room display <span aria-hidden="true">↗</span></a>
     </header>
 

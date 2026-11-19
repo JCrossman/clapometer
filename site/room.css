@@ -1,7 +1,6 @@
 .room-shell { max-width: 90rem; }
-.room-shell .masthead { flex-wrap: wrap; }
 #present { margin-inline-start: auto; }
-.room-shell .mast-note + button { margin-inline-start: 0; }
+.room-shell .mast-note { margin-inline-end: .5rem; }
 .room-shell main { grid-template-columns: minmax(0, 1fr); }
 .room-shell button:disabled:not(.text-button) { opacity: .62; }
 .room-shell a { color: var(--text); text-underline-offset: .2em; }
@@ -60,8 +59,8 @@
 }
 @media (max-width: 32rem) {
   .room-shell .masthead { column-gap: .5rem; }
-  .room-shell .mast-note + button { margin-inline-start: auto; }
-  #present { padding-inline: .65rem; }
+  .room-shell .mast-note { display: none; }
+  #present { padding-inline: .65rem; font-size: .8125rem; }
 }
 @media (max-width: 24rem) {
   .team-form, .pair-link-row { display: grid; grid-template-columns: minmax(0, 1fr); }

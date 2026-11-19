@@ -1,62 +1,62 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-19T14:55:43-06:00",
+  "generatedAt": "2026-11-19T21:20:23.463Z",
   "title": "Design System: Applausometer",
   "extensions": {
     "colorMeta": {
       "page": {
         "role": "neutral",
-        "displayName": "Midnight Blue",
-        "canonical": "#111a28",
-        "tonalRamp": ["oklch(15% 0.031 259.0)", "oklch(25% 0.031 259.0)", "oklch(35% 0.031 259.0)", "oklch(45% 0.031 259.0)", "oklch(55% 0.031 259.0)", "oklch(65% 0.031 259.0)", "oklch(75% 0.031 259.0)", "oklch(95% 0.031 259.0)"]
+        "displayName": "Deep Forest",
+        "canonical": "#122a20",
+        "tonalRamp": ["oklch(15% 0.036 164.8)", "oklch(25% 0.036 164.8)", "oklch(35% 0.036 164.8)", "oklch(45% 0.036 164.8)", "oklch(55% 0.036 164.8)", "oklch(65% 0.036 164.8)", "oklch(75% 0.036 164.8)", "oklch(95% 0.018 164.8)"]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Console Slate",
-        "canonical": "#192638",
-        "tonalRamp": ["oklch(15% 0.038 256.7)", "oklch(25% 0.038 256.7)", "oklch(35% 0.038 256.7)", "oklch(45% 0.038 256.7)", "oklch(55% 0.038 256.7)", "oklch(65% 0.038 256.7)", "oklch(75% 0.038 256.7)", "oklch(95% 0.038 256.7)"]
+        "displayName": "Console Green",
+        "canonical": "#19392a",
+        "tonalRamp": ["oklch(15% 0.047 161.6)", "oklch(25% 0.047 161.6)", "oklch(35% 0.047 161.6)", "oklch(45% 0.047 161.6)", "oklch(55% 0.047 161.6)", "oklch(65% 0.047 161.6)", "oklch(75% 0.047 161.6)", "oklch(95% 0.018 161.6)"]
       },
       "instrument": {
         "role": "neutral",
         "displayName": "Instrument Ink",
-        "canonical": "#101927",
-        "tonalRamp": ["oklch(15% 0.031 259.0)", "oklch(25% 0.031 259.0)", "oklch(35% 0.031 259.0)", "oklch(45% 0.031 259.0)", "oklch(55% 0.031 259.0)", "oklch(65% 0.031 259.0)", "oklch(75% 0.031 259.0)", "oklch(95% 0.031 259.0)"]
+        "canonical": "#0e241a",
+        "tonalRamp": ["oklch(15% 0.034 162.6)", "oklch(25% 0.034 162.6)", "oklch(35% 0.034 162.6)", "oklch(45% 0.034 162.6)", "oklch(55% 0.034 162.6)", "oklch(65% 0.034 162.6)", "oklch(75% 0.034 162.6)", "oklch(95% 0.018 162.6)"]
       },
       "line": {
         "role": "neutral",
-        "displayName": "Blue-Gray Rule",
-        "canonical": "#39495e",
-        "tonalRamp": ["oklch(15% 0.041 255.4)", "oklch(25% 0.041 255.4)", "oklch(35% 0.041 255.4)", "oklch(45% 0.041 255.4)", "oklch(55% 0.041 255.4)", "oklch(65% 0.041 255.4)", "oklch(75% 0.041 255.4)", "oklch(95% 0.041 255.4)"]
+        "displayName": "Sage Rule",
+        "canonical": "#416450",
+        "tonalRamp": ["oklch(15% 0.052 158.6)", "oklch(25% 0.052 158.6)", "oklch(35% 0.052 158.6)", "oklch(45% 0.052 158.6)", "oklch(55% 0.052 158.6)", "oklch(65% 0.052 158.6)", "oklch(75% 0.052 158.6)", "oklch(95% 0.018 158.6)"]
       },
       "text": {
         "role": "neutral",
-        "displayName": "Cool White",
-        "canonical": "#f3f5fa",
-        "tonalRamp": ["oklch(15% 0.007 268.5)", "oklch(25% 0.007 268.5)", "oklch(35% 0.007 268.5)", "oklch(45% 0.007 268.5)", "oklch(55% 0.007 268.5)", "oklch(65% 0.007 268.5)", "oklch(75% 0.007 268.5)", "oklch(95% 0.007 268.5)"]
+        "displayName": "Warm White",
+        "canonical": "#f8f8ec",
+        "tonalRamp": ["oklch(15% 0.016 106.7)", "oklch(25% 0.016 106.7)", "oklch(35% 0.016 106.7)", "oklch(45% 0.016 106.7)", "oklch(55% 0.016 106.7)", "oklch(65% 0.016 106.7)", "oklch(75% 0.016 106.7)", "oklch(95% 0.016 106.7)"]
       },
       "muted": {
         "role": "neutral",
-        "displayName": "Muted Blue-Gray",
-        "canonical": "#b4c1d3",
-        "tonalRamp": ["oklch(15% 0.029 256.5)", "oklch(25% 0.029 256.5)", "oklch(35% 0.029 256.5)", "oklch(45% 0.029 256.5)", "oklch(55% 0.029 256.5)", "oklch(65% 0.029 256.5)", "oklch(75% 0.029 256.5)", "oklch(95% 0.029 256.5)"]
+        "displayName": "Muted Sage",
+        "canonical": "#bbcdbd",
+        "tonalRamp": ["oklch(15% 0.029 148.5)", "oklch(25% 0.029 148.5)", "oklch(35% 0.029 148.5)", "oklch(45% 0.029 148.5)", "oklch(55% 0.029 148.5)", "oklch(65% 0.029 148.5)", "oklch(75% 0.029 148.5)", "oklch(95% 0.018 148.5)"]
       },
       "amber": {
         "role": "primary",
-        "displayName": "Signal Amber",
-        "canonical": "#ffca68",
-        "tonalRamp": ["oklch(15% 0.130 81.0)", "oklch(25% 0.130 81.0)", "oklch(35% 0.130 81.0)", "oklch(45% 0.130 81.0)", "oklch(55% 0.130 81.0)", "oklch(65% 0.130 81.0)", "oklch(75% 0.130 81.0)", "oklch(95% 0.130 81.0)"]
+        "displayName": "Hackathon Gold",
+        "canonical": "#edcc43",
+        "tonalRamp": ["oklch(15% 0.052 95.1)", "oklch(25% 0.088 95.1)", "oklch(35% 0.122 95.1)", "oklch(45% 0.153 95.1)", "oklch(55% 0.153 95.1)", "oklch(65% 0.122 95.1)", "oklch(75% 0.088 95.1)", "oklch(95% 0.018 95.1)"]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Warm Ink",
-        "canonical": "#1e1920",
-        "tonalRamp": ["oklch(15% 0.015 316.3)", "oklch(25% 0.015 316.3)", "oklch(35% 0.015 316.3)", "oklch(45% 0.015 316.3)", "oklch(55% 0.015 316.3)", "oklch(65% 0.015 316.3)", "oklch(75% 0.015 316.3)", "oklch(95% 0.015 316.3)"]
+        "canonical": "#141807",
+        "tonalRamp": ["oklch(15% 0.032 120.1)", "oklch(25% 0.032 120.1)", "oklch(35% 0.032 120.1)", "oklch(45% 0.032 120.1)", "oklch(55% 0.032 120.1)", "oklch(65% 0.032 120.1)", "oklch(75% 0.032 120.1)", "oklch(95% 0.018 120.1)"]
       },
       "danger": {
         "role": "danger",
         "displayName": "Soft Apricot",
         "canonical": "#ffc1af",
-        "tonalRamp": ["oklch(15% 0.076 36.8)", "oklch(25% 0.076 36.8)", "oklch(35% 0.076 36.8)", "oklch(45% 0.076 36.8)", "oklch(55% 0.076 36.8)", "oklch(65% 0.076 36.8)", "oklch(75% 0.076 36.8)", "oklch(95% 0.076 36.8)"]
+        "tonalRamp": ["oklch(15% 0.052 36.8)", "oklch(25% 0.076 36.8)", "oklch(35% 0.076 36.8)", "oklch(45% 0.076 36.8)", "oklch(55% 0.076 36.8)", "oklch(65% 0.076 36.8)", "oklch(75% 0.076 36.8)", "oklch(95% 0.018 36.8)"]
       }
     },
     "typographyMeta": {
@@ -92,7 +92,7 @@
       "refersTo": "button-primary",
       "description": "Amber action for starting a round or confirming a consequential choice.",
       "html": "<button class=\"ds-btn-primary\">Start round</button>",
-      "css": ".ds-btn-primary { min-height: 3rem; padding: .65rem 1rem; border: 1px solid transparent; border-radius: .375rem; color: var(--ink); background: var(--amber); font: inherit; font-weight: 750; cursor: pointer; } .ds-btn-primary:hover { background: #ffdc97; } .ds-btn-primary:active { background: #f4b64d; } .ds-btn-primary:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; } .ds-btn-primary:disabled { background: #34445a; color: var(--muted); cursor: default; }"
+      "css": ".ds-btn-primary { min-height: 3rem; padding: .65rem 1rem; border: 1px solid transparent; border-radius: .375rem; color: var(--ink); background: var(--amber); font: inherit; font-weight: 750; cursor: pointer; } .ds-btn-primary:hover { background: #ffe478; } .ds-btn-primary:active { background: #ddba30; } .ds-btn-primary:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; } .ds-btn-primary:disabled { background: #30503d; color: var(--muted); cursor: default; }"
     },
     {
       "name": "Secondary Action",
@@ -100,7 +100,7 @@
       "refersTo": "button-secondary",
       "description": "Outlined dark control for supporting actions.",
       "html": "<button class=\"ds-btn-secondary\">Cancel round</button>",
-      "css": ".ds-btn-secondary { min-height: 3rem; padding: .65rem 1rem; border: 1px solid #62738c; border-radius: .375rem; color: var(--text); background: var(--instrument); font: inherit; font-weight: 750; cursor: pointer; } .ds-btn-secondary:hover { background: #26364b; } .ds-btn-secondary:active { background: #303f55; } .ds-btn-secondary:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }"
+      "css": ".ds-btn-secondary { min-height: 3rem; padding: .65rem 1rem; border: 1px solid #6c8c75; border-radius: .375rem; color: var(--text); background: var(--instrument); font: inherit; font-weight: 750; cursor: pointer; } .ds-btn-secondary:hover { background: #254533; } .ds-btn-secondary:active { background: #30503d; } .ds-btn-secondary:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }"
     },
     {
       "name": "Team Name Field",
@@ -108,7 +108,7 @@
       "refersTo": "text-input",
       "description": "High-contrast field for entering or pairing a team name.",
       "html": "<label class=\"ds-field-label\" for=\"ds-team\">Team name</label><input class=\"ds-team-input\" id=\"ds-team\" placeholder=\"e.g. Team Orbit\">",
-      "css": ".ds-field-label { display: block; margin-bottom: .375rem; color: var(--text); font: inherit; font-weight: 650; } .ds-team-input { width: 100%; min-height: 3rem; padding: .625rem .75rem; border: 1px solid #62738c; border-radius: .375rem; color: var(--text); background: var(--instrument); font: inherit; } .ds-team-input::placeholder { color: #a4b3c9; } .ds-team-input:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; } .ds-team-input[aria-invalid=\"true\"] { border-color: var(--danger); }"
+      "css": ".ds-field-label { display: block; margin-bottom: .375rem; color: var(--text); font: inherit; font-weight: 650; } .ds-team-input { width: 100%; min-height: 3rem; padding: .625rem .75rem; border: 1px solid #6c8c75; border-radius: .375rem; color: var(--text); background: var(--instrument); font: inherit; } .ds-team-input::placeholder { color: var(--muted); } .ds-team-input:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; } .ds-team-input[aria-invalid=\"true\"] { border-color: var(--danger); }"
     },
     {
       "name": "Console Panel",
@@ -124,7 +124,7 @@
       "refersTo": "meter-instrument",
       "description": "Recessed clock and segmented crowd-level signal, shared by phone and room display.",
       "html": "<div class=\"ds-instrument\"><div class=\"ds-clock\"><span>ROUND TIME</span><strong>08</strong><small>s</small></div><div class=\"ds-signal\"><span>CROWD LEVEL</span><div class=\"ds-segments\"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class=\"ds-scale\"><span>Quiet</span><span>Loud</span></div></div></div>",
-      "css": ".ds-instrument { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .875rem; align-items: center; margin-top: .875rem; padding: .875rem .75rem; border: 1px solid var(--line); border-radius: .5rem; color: var(--text); background: var(--instrument); } .ds-clock { min-width: 5.2rem; } .ds-clock span, .ds-signal > span { color: var(--muted); font-size: .75rem; font-weight: 650; } .ds-clock strong { display: inline-block; margin-top: .3rem; color: var(--amber); font-size: 2.85rem; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.04em; } .ds-clock small { margin-left: .2rem; color: var(--muted); } .ds-segments { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: .15rem; height: 2.15rem; margin-block: .4rem .2rem; } .ds-segments i { border-radius: 2px; background: #2b3b50; } .ds-segments i:nth-child(-n+6) { background: var(--amber); } .ds-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: .6875rem; }"
+      "css": ".ds-instrument { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .875rem; align-items: center; margin-top: .875rem; padding: .875rem .75rem; border: 1px solid var(--line); border-radius: .5rem; color: var(--text); background: var(--instrument); } .ds-clock { min-width: 5.2rem; } .ds-clock span, .ds-signal > span { color: var(--muted); font-size: .75rem; font-weight: 650; } .ds-clock strong { display: inline-block; margin-top: .3rem; color: var(--amber); font-size: 2.85rem; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.04em; } .ds-clock small { margin-left: .2rem; color: var(--muted); } .ds-segments { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: .15rem; height: 2.15rem; margin-block: .4rem .2rem; } .ds-segments i { border-radius: 2px; background: #30503d; } .ds-segments i:nth-child(-n+6) { background: var(--amber); } .ds-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: .6875rem; }"
     },
     {
       "name": "Leaderboard Panel",
@@ -145,16 +145,16 @@
   ],
   "narrative": {
     "northStar": "The Stage Console",
-    "overview": "Applausometer is a working instrument for a live room: a large, legible clock and segmented level meter lead, while the leaderboard supports the decision after each round. The visual world is a dark ink-blue console with quiet blue-gray structure and a clear amber signal. It favors readable type, deliberate contrast, and controls that remain easy to find on a phone or from across a room.\n\nThe room display extends the same console, palette, and system type into a larger stage view. Its team name, timer, and meter scale up for presentation, while management controls recede when presentation mode is active. The interface remains an instrument first, not a decorative dashboard.",
+    "overview": "Applausometer is a working instrument for a live room: a large, legible clock and segmented level meter lead, while the leaderboard supports the decision after each round. The visual world is a gold event masthead with a dark forest-green console and a legible gold signal. It favors readable type, deliberate contrast, and controls that remain easy to find on a phone or from across a room.\n\nThe room display extends the same console, palette, and system type into a larger stage view. Its team name, timer, and meter scale up for presentation, while management controls recede when presentation mode is active. The interface remains an instrument first, not a decorative dashboard.",
     "keyCharacteristics": [
-      "Ink-blue surfaces with blue-gray rules keep the live instrument calm and legible.",
-      "Amber carries the active signal, the leading score, and the primary action.",
+      "Forest-green surfaces with sage rules keep the live instrument calm and legible.",
+      "Hackathon gold owns the masthead and carries the active signal, the leading score, and the primary action.",
       "A segmented meter, tabular timer, and compact scoreboard make the round readable at a glance."
     ],
     "rules": [
       {
         "name": "The Signal-Not-Decoration Rule",
-        "body": "Amber marks a live or leading state and the primary action; keep passive structure in the blue-gray neutrals.",
+        "body": "Outside the masthead, gold marks a live or leading state and the primary action; keep passive structure in the forest-green neutrals.",
         "section": "colors"
       },
       {
