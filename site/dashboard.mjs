@@ -2,6 +2,7 @@ import { levelPercent, rankReadings, savedReading, teamName } from './measure.mj
 import { connectMicrophone } from './microphone.mjs?v=3';
 
 const $ = id => document.getElementById(id);
+// Keep the original storage keys so saved results survive the app rename.
 const storageKey = 'applausometer-room-roster-v1';
 const importedKey = 'applausometer-solo-imported-v2';
 const hasScore = value => Number.isInteger(value) && value >= 0 && value <= 100;

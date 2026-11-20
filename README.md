@@ -1,10 +1,10 @@
-# Applausometer
+# Clapometer
 
 Compare crowd reactions at a hackathon with one dashboard. It uses the microphone on the device you open it on. No account, audio files, or uploads.
 
 ## Use the hosted app
 
-Open [Applausometer](https://jcrossman.github.io/applausometer/) on your laptop or phone. Add teams, then click **Start applause for [team]** and allow microphone access if asked. Cue the crowd at **Go!** and click **Stop & save score** when the applause is done. The leaderboard sorts automatically, and the next unmeasured team is selected. Use **Presentation view** when screensharing; Start and Stop stay available.
+Open [Clapometer](https://jcrossman.github.io/clapometer/) on your laptop or phone. Add teams, then click **Start applause for [team]** and allow microphone access if asked. Cue the crowd at **Go!** and click **Stop & save score** when the applause is done. The leaderboard sorts automatically, and the next unmeasured team is selected. Use **Presentation view** when screensharing; Start and Stop stay available.
 
 Teams and scores stay in this browser; they are not shared with teammates who open the link. Run the event in one tab. The old `/room.html` bookmark opens the same dashboard. Data from a localhost preview stays in that preview’s separate browser storage.
 

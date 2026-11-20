@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-19T21:20:23.463Z",
-  "title": "Design System: Applausometer",
+  "title": "Design System: Clapometer",
   "extensions": {
     "colorMeta": {
       "page": {
@@ -145,7 +145,7 @@
   ],
   "narrative": {
     "northStar": "The Stage Console",
-    "overview": "Applausometer is a working instrument for a live room: a large, legible clock and segmented level meter lead, while the leaderboard supports the decision after each round. The visual world is a gold event masthead with a dark forest-green console and a legible gold signal. It favors readable type, deliberate contrast, and controls that remain easy to find on a phone or from across a room.\n\nThe room display extends the same console, palette, and system type into a larger stage view. Its team name, timer, and meter scale up for presentation, while management controls recede when presentation mode is active. The interface remains an instrument first, not a decorative dashboard.",
+    "overview": "Clapometer is a working instrument for a live room: a large, legible clock and segmented level meter lead, while the leaderboard supports the decision after each round. The visual world is a gold event masthead with a dark forest-green console and a legible gold signal. It favors readable type, deliberate contrast, and controls that remain easy to find on a phone or from across a room.\n\nThe room display extends the same console, palette, and system type into a larger stage view. Its team name, timer, and meter scale up for presentation, while management controls recede when presentation mode is active. The interface remains an instrument first, not a decorative dashboard.",
     "keyCharacteristics": [
       "Forest-green surfaces with sage rules keep the live instrument calm and legible.",
       "Hackathon gold owns the masthead and carries the active signal, the leading score, and the primary action.",

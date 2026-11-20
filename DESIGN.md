@@ -1,5 +1,5 @@
 ---
-name: Applausometer
+name: Clapometer
 description: A stage-ready crowd meter in the Climate + Health Hackathon colors.
 colors:
   page: "#122a20"
@@ -79,13 +79,13 @@ components:
     padding: ".875rem .75rem"
 ---
 
-# Design System: Applausometer
+# Design System: Clapometer
 
 ## Overview
 
 **Creative North Star: "The Stage Console"**
 
-Applausometer is a working instrument for a live room: a large, legible clock and segmented level meter lead, while the leaderboard supports the decision after each round. The Climate + Health Hackathon banner supplies the gold masthead, near-black title, tracked event name, and green palette. The forest-green work area keeps controls and live readings easy to find on a phone or from across a room.
+Clapometer is a working instrument for a live room: a large, legible clock and segmented level meter lead, while the leaderboard supports the decision after each round. The Climate + Health Hackathon banner supplies the gold masthead, near-black title, tracked event name, and green palette. The forest-green work area keeps controls and live readings easy to find on a phone or from across a room.
 
 The room display extends the same console, palette, and system type into a larger stage view. Its team name, timer, and meter scale up for presentation, while management controls recede when presentation mode is active. The interface remains an instrument first, not a decorative dashboard.
 
@@ -170,7 +170,7 @@ The form language uses softly rounded rectangular panels, smaller rounded instru
 - **Error / Read-only:** Invalid fields use the soft danger color for their border; read-only fields return to the quiet panel rule.
 
 ### Navigation
-- **Style:** The masthead keeps the Applausometer mark and title alongside the supplied University of Alberta botanical emblem. Its transparent artwork sits on a rounded tile in pale hackathon gold (`#f7e28a`). The [official transparent Microsoft logo](https://github.com/microsoft/opensource.microsoft.com/blob/main/src/assets/images/Microsoft-logo-white.svg) sits directly on the dark green footer in both host and Presentation views, without a badge.
+- **Style:** The masthead keeps the Clapometer mark and title alongside the supplied University of Alberta botanical emblem. Its transparent artwork sits on a rounded tile in pale hackathon gold (`#f7e28a`). The [official transparent Microsoft logo](https://github.com/microsoft/opensource.microsoft.com/blob/main/src/assets/images/Microsoft-logo-white.svg) sits directly on the dark green footer in both host and Presentation views, without a badge.
 - **Footer credit:** “Built with GitHub Copilot” is centered independently of the right-aligned Microsoft logo and followed by the unmodified `GitHub Logos/SVG/GitHub_Invertocat_White_Clearspace.svg` from the [official GitHub logo bundle](https://brand.github.com/GitHub_Logos.zip). At narrow widths the credit sits centered below the Microsoft logo.
 
 ### Stage Instrument
