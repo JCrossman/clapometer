@@ -9,6 +9,7 @@ const freshId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), byt
 const phaseLabels = { idle: 'Ready', arming: 'Starting mic', live: 'Measuring', saving: 'Saving', error: 'Not scored', done: 'Score saved' };
 
 let teams = [];
+let savedRoster;
 let selectedId, active, microphone, pendingConfirmation;
 let nextReadout = 0, roundId = 0;
 let lit = 0;
@@ -21,18 +22,26 @@ $('segments').replaceChildren(...segments);
 
 function save() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(teams));
+    if (localStorage.getItem(storageKey) !== savedRoster) {
+      $('storage-warning').textContent = 'Another tab changed the saved roster. This change is only on this page. Reload to use the saved roster.';
+      return false;
+    }
+    const roster = JSON.stringify(teams);
+    localStorage.setItem(storageKey, roster);
+    savedRoster = roster;
     $('save-note').textContent = 'Teams and scores saved in this browser.';
+    $('storage-warning').textContent = '';
     return true;
   } catch {
-    $('save-note').textContent = 'Could not save changes in this browser. Keep this page open.';
+    $('storage-warning').textContent = 'Could not save changes in this browser. Keep this page open.';
     return false;
   }
 }
 
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+    savedRoster = localStorage.getItem(storageKey);
+    const saved = JSON.parse(savedRoster ?? '[]');
     if (!Array.isArray(saved)) throw new Error('Invalid roster');
     const ids = new Set(), names = new Set();
     teams = saved.filter(team => {
@@ -387,7 +396,8 @@ $('team-form').addEventListener('submit', event => {
   renderTeams();
   show('idle', 'Start when the crowd is ready.');
   elapsed(0);
-  input.focus();
+  if (input.getClientRects().length) input.focus();
+  else restoreFocus();
 });
 
 $('reset').addEventListener('click', () => {

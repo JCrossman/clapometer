@@ -6,7 +6,11 @@ Compare crowd reactions at a hackathon with one dashboard. It uses the microphon
 
 Open [Applausometer](https://jcrossman.github.io/applausometer/) on your laptop or phone. Add teams, then click **Start applause for [team]** and allow microphone access if asked. Cue the crowd at **Go!** and click **Stop & save score** when the applause is done. The leaderboard sorts automatically, and the next unmeasured team is selected. Use **Presentation view** when screensharing; Start and Stop stay available.
 
-Teams and scores stay in this browser. The old `/room.html` bookmark opens the same dashboard. Data from a localhost preview stays in that preview’s separate browser storage.
+Teams and scores stay in this browser; they are not shared with teammates who open the link. Run the event in one tab. The old `/room.html` bookmark opens the same dashboard. Data from a localhost preview stays in that preview’s separate browser storage.
+
+Use **Remove** in the team roster to delete a team. There is no rename control; correct a name before measuring by removing and re-adding the team. **Clear scores** resets the leaderboard without removing the roster.
+
+The GitHub Pages link is public even though the source repository is private.
 
 Use **Enable microphone** to check the input before scoring. The idle meter shows room sound without scoring; **Turn off microphone** releases it when you're done. Use the same microphone, browser, and placement for every team. Test with your intended screensharing setup: Teams and other calling apps may also use the microphone or process its input.
 
