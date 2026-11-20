@@ -115,8 +115,11 @@ tr.leading td:last-child { color: var(--amber); font-weight: 750; }
 .text-button:not(:disabled):hover { color: var(--amber); }
 .text-button:disabled { color: var(--muted); text-decoration: none; }
 footer { margin-top: .75rem; color: var(--muted); font-size: .875rem; }
-.dashboard-footer { display: flex; align-items: start; justify-content: space-between; gap: .75rem; margin-top: 1.25rem; padding-block-start: .75rem; border-top: 1px solid var(--line); }
-.microsoft-logo { display: block; flex: none; width: 7.5rem; height: auto; margin-block: .5rem; margin-inline-start: auto; }
+.dashboard-footer { margin-top: 1.25rem; padding-block-start: .75rem; border-top: 1px solid var(--line); }
+.footer-branding { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.copilot-credit { display: flex; align-items: center; }
+.copilot-credit img { flex: none; }
+.microsoft-logo { display: block; flex: none; width: 7.5rem; height: auto; margin-inline-start: auto; }
 summary { min-height: 2.75rem; width: fit-content; padding-block: .7rem; color: var(--text); cursor: pointer; font-weight: 650; }
 summary:hover { color: var(--amber); }
 details p { max-width: 66ch; margin-bottom: .75rem; }

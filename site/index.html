@@ -7,7 +7,7 @@
   <meta name="description" content="Measure applause with this device and rank teams by crowd loudness.">
   <title>Applausometer · Climate + Health Hackathon</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=7">
+  <link rel="stylesheet" href="./style.css?v=8">
   <link rel="stylesheet" href="./room.css?v=3">
   <script type="module" src="./dashboard.mjs?v=3"></script>
 </head>
@@ -117,7 +117,13 @@
         <p>dBFS means decibels relative to the microphone’s digital full scale. A reading of 0.0 dBFS is at full scale, not silence. The result is calculated from average signal energy between Start and Stop. Bars share a −90 to 0 dBFS scale; quieter signals still show their actual readings.</p>
         <p>Your audio stays on this device. Only teams and scores are saved. If a calling app such as Teams is using or processing the microphone, test your sharing setup before the vote.</p>
       </details>
-      <img class="microsoft-logo" src="./microsoft-logo-white.svg" width="604" height="129" alt="Microsoft">
+      <div class="footer-branding">
+        <p class="copilot-credit">
+          <img src="./github-invertocat-white.svg" width="40" height="40" alt="">
+          <span>Built with GitHub Copilot</span>
+        </p>
+        <img class="microsoft-logo" src="./microsoft-logo-white.svg" width="604" height="129" alt="Microsoft">
+      </div>
     </footer>
   </div>
 
