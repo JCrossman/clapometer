@@ -1,5 +1,3 @@
-import { COUNTDOWN_SECONDS, ROUND_SECONDS } from './measure.mjs';
-
 function micError(error) {
   switch (error.name) {
     case 'NotAllowedError':
@@ -15,16 +13,16 @@ function micError(error) {
   }
 }
 
-export async function captureRound(signal, notify) {
+export async function connectMicrophone(signal, notify) {
   if (signal.aborted) return;
   if (!isSecureContext) {
     notify({ type: 'error', message: 'The microphone needs a secure connection. Open this site over HTTPS.' });
-    return;
+    return null;
   }
   const Context = window.AudioContext || window.webkitAudioContext;
   if (!Context || !navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode) {
     notify({ type: 'error', message: 'This browser does not support the live meter. Try a current browser.' });
-    return;
+    return null;
   }
 
   const listeners = new AbortController();
@@ -48,8 +46,12 @@ export async function captureRound(signal, notify) {
     notify(data);
   }
   const fail = message => finish({ type: 'error', message });
-  const interrupted = () => fail('The microphone was interrupted. Try the round again.');
-  const hidden = () => fail('The page was hidden. Keep it open and try the round again.');
+  const interrupted = () => fail('The microphone was interrupted. Check your input and enable it again.');
+  const hidden = () => fail('The microphone was turned off because the page was hidden.');
+  function watch(message, timeout = 8_000) {
+    clearTimeout(watchdog);
+    watchdog = setTimeout(() => fail(message), timeout);
+  }
 
   signal.addEventListener('abort', stop, options);
   document.addEventListener('visibilitychange', () => { if (document.hidden) hidden(); }, options);
@@ -71,8 +73,7 @@ export async function captureRound(signal, notify) {
       return;
     }
     stream = input;
-    watchdog = setTimeout(() => fail('The microphone did not finish in time. Keep this page open and try again.'),
-      (ROUND_SECONDS + COUNTDOWN_SECONDS + 4) * 1000);
+    watch('The microphone did not start. Check your audio input and try again.');
     for (const track of stream.getAudioTracks()) {
       track.addEventListener('ended', interrupted, options);
       track.addEventListener('mute', interrupted, options);
@@ -84,15 +85,17 @@ export async function captureRound(signal, notify) {
     const resumeError = await resumed;
     if (finished) return;
     if (resumeError) throw resumeError;
-    await context.audioWorklet.addModule(new URL('./meter-worklet.mjs', import.meta.url));
+    await context.audioWorklet.addModule(new URL('./meter-worklet.mjs?v=2', import.meta.url));
     if (finished) return;
     source = context.createMediaStreamSource(stream);
     node = new AudioWorkletNode(context, 'crowd-meter', { channelCount: 1, channelCountMode: 'explicit' });
     node.port.onmessage = ({ data }) => {
       if (finished) return;
       if (document.hidden) hidden();
-      else if (data.type === 'result') finish(data);
-      else notify(data);
+      else {
+        if (data.type === 'level') watch('The microphone stopped sending audio. Check your input and try again.');
+        notify(data);
+      }
     };
     node.addEventListener('processorerror', () => fail('The meter stopped. Try the round again.'), options);
     context.addEventListener('statechange', () => { if (context.state !== 'running') interrupted(); }, options);
@@ -100,9 +103,11 @@ export async function captureRound(signal, notify) {
       interrupted();
       return;
     }
-    notify({ type: 'countdown', seconds: COUNTDOWN_SECONDS });
     // The worklet connects to the audio graph but does not play back the microphone.
     source.connect(node).connect(context.destination);
+    return (type, id) => {
+      if (!finished) node.port.postMessage({ type, id });
+    };
   } catch (error) {
     fail(micError(error));
   }

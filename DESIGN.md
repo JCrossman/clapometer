@@ -123,7 +123,7 @@ The palette pairs forest-green surfaces and warm white text with hackathon gold;
 
 ### Hierarchy
 - **Display** (weight 750, fluid 2.6–5.75rem, line-height 1): The room clock scales with the viewport; the team name grows further in presentation mode.
-- **Headline** (weight 750, fluid 1.75–3.7rem, line-height 1.08): The queued team name on the room stage.
+- **Headline** (weight 750, fluid 1.75–3.7rem, line-height 1.08): The team being measured.
 - **Title** (weight 700, 1.5rem mobile / 1.875rem wide, line-height 1.1): The product name in the masthead.
 - **Body** (weight 400, 1rem, line-height 1.5): Default reading text and interface copy.
 - **Label** (weight 650, .75rem): Instrument labels and compact table headings; supporting labels use muted color.
@@ -133,7 +133,7 @@ The palette pairs forest-green surfaces and warm white text with hackathon gold;
 
 ## Layout
 
-The interface is a centered, bounded console with a masthead, working area, and supporting footer. On phones, the meter/console precedes the leaderboard in a single column; the primary round action spans the console width. At 48rem, the working console and leaderboard sit side by side. The room display remains single-column until 56rem, then pairs its stage with the board; its outer shell can widen to 90rem for projection.
+The dashboard is a centered, bounded console with a masthead, working area, and supporting footer. On phones, the meter precedes the leaderboard in a single column; the primary action spans the console width. At 56rem, the stage and leaderboard sit side by side. The shell can widen to 90rem for projection.
 
 Spacing uses a compact progression from 4px through 24px, with 40px available for larger outer breathing room. Phone controls and summaries retain generous minimum heights, while labels, table metadata, and dividers stay compact. At 32rem and below, the masthead tightens; at very narrow widths, room management forms stack.
 
@@ -173,7 +173,7 @@ The form language uses softly rounded rectangular panels, smaller rounded instru
 - **Style:** Both mastheads keep the Applausometer mark and title, with the supplied green University of Alberta logo on its original white background. Keep the two identities separate and let the university logo wrap below the controls at narrow widths.
 
 ### Stage Instrument
-The distinctive meter pairs a tabular countdown with twenty discrete level segments and quiet/loud endpoints. The room display keeps the same instrument but gives the clock and segments more room; presentation mode enlarges the stage information and hides room-management sections.
+The meter pairs a tabular elapsed clock with twenty discrete level segments and quiet/loud endpoints. The leaderboard uses directly comparable score bars on the same 0–100 scale. Presentation mode enlarges the stage and results and hides secondary management controls.
 
 ### Leaderboard
 The scoreboard is a bordered companion panel with a quiet header, compact three-column table, and a concise leader callout. The highest score is highlighted in amber; rank and score remain easy to scan without adding chart decoration.

@@ -32,7 +32,6 @@ button:disabled { cursor: default; }
 .mast-brand img { flex: none; }
 .mast-title p { margin-top: .25rem; color: #23462d; font-size: .75rem; font-weight: 750; letter-spacing: .065em; text-transform: uppercase; }
 .university-logo { display: block; width: 10rem; height: auto; border-radius: .375rem; }
-.mast-note { margin-inline-start: auto; color: #23462d; font-size: .875rem; }
 .masthead a:hover { color: var(--ink); }
 .masthead :focus-visible { outline-color: var(--instrument); }
 a { color: var(--text); text-underline-offset: .2em; }
@@ -45,7 +44,7 @@ h2 { font-size: 1.125rem; line-height: 1.2; letter-spacing: -.02em; }
 .state, .count { color: var(--muted); font-size: .8125rem; font-weight: 650; }
 .state { display: inline-flex; align-items: center; gap: .375rem; }
 .state::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
-.state[data-phase="live"], .state[data-phase="countdown"] { color: var(--amber); }
+.state[data-phase="live"] { color: var(--amber); }
 .state[data-phase="error"] { color: var(--danger); }
 .instrument {
   display: grid;
@@ -62,7 +61,6 @@ h2 { font-size: 1.125rem; line-height: 1.2; letter-spacing: -.02em; }
 .instrument-label { color: var(--muted); font-weight: 650; font-size: .75rem; white-space: nowrap; }
 .clock-reading { display: flex; align-items: baseline; gap: .15em; line-height: 1; margin-top: .3rem; }
 #clock-value { font-size: 2.85rem; font-variant-numeric: tabular-nums; letter-spacing: -.04em; font-weight: 750; }
-.seconds { color: var(--muted); font-size: 1rem; font-weight: 650; }
 .console[data-phase="live"] #clock-value { color: var(--amber); }
 .segments { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: .15rem; height: 2.15rem; margin-block: .4rem .2rem; }
 .segment { border-radius: 2px; background: #30503d; }
@@ -92,7 +90,6 @@ h2 { font-size: 1.125rem; line-height: 1.2; letter-spacing: -.02em; }
 .secondary { color: var(--text); background: var(--instrument); border-color: #6c8c75; }
 .secondary:hover { background: #254533; }
 .secondary:active { background: #30503d; }
-#round-form > button { width: 100%; margin-top: .75rem; min-height: 3.25rem; }
 .round-note { margin-top: .75rem; color: var(--muted); font-size: .8125rem; }
 .leaderboard .section-head { padding: 1rem .875rem; border-bottom: 1px solid var(--line); }
 .empty { display: grid; place-items: center; gap: .25rem; padding: 1.65rem .875rem; text-align: center; }
@@ -117,15 +114,12 @@ footer { margin-top: .75rem; color: var(--muted); font-size: .875rem; }
 summary { min-height: 2.75rem; width: fit-content; padding-block: .7rem; color: var(--text); cursor: pointer; font-weight: 650; }
 summary:hover { color: var(--amber); }
 details p { max-width: 66ch; margin-bottom: .75rem; }
-.join-form { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin-bottom: .5rem; }
-.join-form .entry { flex: 1 1 10rem; max-width: 16rem; }
 dialog { width: min(27rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 1.25rem; border: 1px solid #6c8c75; border-radius: .75rem; background: var(--surface); color: var(--text); }
 dialog::backdrop { background: #09180fd6; }
 dialog p { color: var(--muted); margin-block: .75rem 1rem; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: end; }
 
 @media (max-width: 32rem) {
-  .mast-note { font-size: .75rem; }
   .masthead h1 { font-size: 1.25rem; }
   .university-logo { order: 1; width: 8rem; }
 }

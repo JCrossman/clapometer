@@ -1,42 +1,38 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { loudness, meterWindow, rankScores, teamName } from '../site/measure.mjs';
+import { createMeter, loudness, rankScores, teamName } from '../site/measure.mjs';
 
-function runWindow(countdown, round, tail, rate = 100) {
-  const samples = Float32Array.from([...countdown, ...round, ...tail]);
-  const consume = meterWindow(rate);
+function run(samples, rate = 100) {
+  const meter = createMeter(rate);
   const messages = [];
-  let ended = false;
-  for (let offset = 0; offset < samples.length && !ended; offset += 13) {
-    ended = consume(samples.subarray(offset, offset + 13), message => messages.push(message));
+  const audio = Float32Array.from(samples);
+  for (let offset = 0; offset < audio.length; offset += 13) {
+    meter.consume(audio.subarray(offset, offset + 13), message => messages.push(message));
   }
-  return { ended, messages, result: messages.at(-1) };
+  return { messages, result: meter.result() };
 }
 const fill = (length, sample) => Array(length).fill(sample);
 
-test('scores exactly eight seconds, ignoring loud samples before and after the window', () => {
-  const { ended, messages, result } = runWindow(fill(300, 1), fill(800, 0), fill(13, 1));
-  assert.equal(ended, true);
-  assert.deepEqual(result, { type: 'result', score: 0, clipped: false });
-  assert.deepEqual(messages.filter(({ type }) => ['countdown', 'live'].includes(type)), [
-    { type: 'countdown', seconds: 2 },
-    { type: 'countdown', seconds: 1 },
-    { type: 'live', seconds: 8 },
-  ]);
-  assert.equal(runWindow(fill(300, 0), fill(799, 0), []).ended, false);
+test('reports elapsed time without auto-stopping, and distinguishes silence from no input', () => {
+  const { messages, result } = run(fill(1200, 0));
+  assert.ok(messages.at(-1).seconds >= 11.9);
+  assert.ok(messages.every(({ type }) => type !== 'result'));
+  assert.deepEqual(result, { type: 'result', score: 0, clipped: false, seconds: 12 });
+  assert.equal(run([]).result.type, 'error');
 });
 
-test('compares total energy over the fixed window, not just the loudest sample', () => {
-  const even = runWindow(fill(300, 0), fill(800, 0.1), []).result;
-  const burst = runWindow(fill(300, 0), [...fill(200, 0.1), ...fill(600, 0)], []).result;
+test('compares average energy, independent of recording duration', () => {
+  const even = run(fill(800, 0.1)).result;
+  const burst = run([...fill(200, 0.1), ...fill(600, 0)]).result;
   assert.equal(even.score, 67);
+  assert.equal(run(fill(43, 0.1)).result.score, even.score);
   assert.equal(burst.score, 57);
   assert.equal(loudness(0.0001, 100), 0);
 });
 
 test('flags clipped input without discarding the score', () => {
-  const { result } = runWindow(fill(300, 0), fill(800, -1), []);
-  assert.deepEqual(result, { type: 'result', score: 100, clipped: true });
+  const { result } = run(fill(250, -1));
+  assert.deepEqual(result, { type: 'result', score: 100, clipped: true, seconds: 2.5 });
 });
 
 test('validates names and uses shared ranks for equal displayed scores', () => {

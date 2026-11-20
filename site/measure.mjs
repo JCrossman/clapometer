@@ -1,5 +1,3 @@
-export const ROUND_SECONDS = 8;
-export const COUNTDOWN_SECONDS = 3;
 export const MAX_NAME = 48;
 
 export function teamName(value) {
@@ -13,51 +11,35 @@ export function loudness(energy, frames) {
   return Math.round(Math.max(0, Math.min(100, (decibels + 60) * (100 / 60))));
 }
 
-export function meterWindow(rate) {
-  const countIn = COUNTDOWN_SECONDS * rate;
-  const total = ROUND_SECONDS * rate;
-  let countdown = 0;
+export function createMeter(rate) {
   let frames = 0;
   let energy = 0;
   let clipped = 0;
-  let lastSecond = COUNTDOWN_SECONDS;
   let blockEnergy = 0;
   let blockFrames = 0;
   const meterInterval = Math.ceil(rate / 20);
 
-  return function consume(samples, post) {
-    let start = 0;
-    if (countdown < countIn) {
-      start = Math.min(samples.length, countIn - countdown);
-      countdown += start;
-      const seconds = Math.ceil((countIn - countdown) / rate);
-      if (seconds !== lastSecond) {
-        lastSecond = seconds;
-        if (seconds) post({ type: 'countdown', seconds });
-        else post({ type: 'live', seconds: ROUND_SECONDS });
+  return {
+    consume(samples, post) {
+      if (!samples.length) return;
+      for (const sample of samples) {
+        const square = sample * sample;
+        energy += square;
+        blockEnergy += square;
+        frames++;
+        blockFrames++;
+        if (Math.abs(sample) >= 0.99) clipped++;
       }
-    }
-
-    for (let i = start; i < samples.length && frames < total; i++) {
-      const sample = samples[i];
-      const square = sample * sample;
-      energy += square;
-      blockEnergy += square;
-      frames++;
-      blockFrames++;
-      if (Math.abs(sample) >= 0.99) clipped++;
-    }
-
-    if (frames === total) {
-      post({ type: 'result', score: loudness(energy, total), clipped: clipped / total >= 0.001 });
-      return true;
-    }
-    if (blockFrames >= meterInterval) {
-      post({ type: 'level', level: loudness(blockEnergy, blockFrames), seconds: Math.ceil((total - frames) / rate) });
-      blockEnergy = 0;
-      blockFrames = 0;
-    }
-    return false;
+      if (blockFrames >= meterInterval) {
+        post({ type: 'level', level: loudness(blockEnergy, blockFrames), seconds: frames / rate });
+        blockEnergy = 0;
+        blockFrames = 0;
+      }
+    },
+    result() {
+      return frames ? { type: 'result', score: loudness(energy, frames), clipped: clipped / frames >= 0.001, seconds: frames / rate }
+        : { type: 'error', message: 'No microphone input was received. Try again.' };
+    },
   };
 }
 

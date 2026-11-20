@@ -1,12 +1,14 @@
 # Applausometer
 
-Compare crowd reactions at a hackathon. Use your laptop microphone while you screenshare, or measure on a phone. No account or audio uploads.
+Compare crowd reactions at a hackathon with one dashboard. It uses the microphone on the device you open it on. No account, audio files, or uploads.
 
 ## Use the hosted app
 
-Open the [room display](https://jcrossman.github.io/applausometer/room.html) on your laptop. Add teams, enter **Presentation view** to screenshare, select **Next team**, and click **Start round**. Allow microphone access when asked. After the three-second countdown, cue the crowd at **Go!**. You can select and start the next team without leaving presentation view. Teams and scores stay in that browser.
+Open [Applausometer](https://jcrossman.github.io/applausometer/) on your laptop or phone. Add teams, then click **Start applause for [team]** and allow microphone access if asked. Cue the crowd at **Go!** and click **Stop & save score** when the applause is done. The leaderboard sorts automatically, and the next unmeasured team is selected. Use **Presentation view** when screensharing; Start and Stop stay available.
 
-Use the same microphone, browser, and placement for every team. Test with your intended screensharing setup: Teams and other calling apps may also use the microphone or process its input.
+Teams and scores stay in this browser. The old `/room.html` bookmark opens the same dashboard. Data from a localhost preview stays in that preview’s separate browser storage.
+
+Use **Enable microphone** to check the input before scoring. The idle meter shows room sound without scoring; **Turn off microphone** releases it when you're done. Use the same microphone, browser, and placement for every team. Test with your intended screensharing setup: Teams and other calling apps may also use the microphone or process its input.
 
 ## Run locally
 
@@ -16,20 +18,13 @@ From the repository root:
 python3 -m http.server 8765 --bind 127.0.0.1 --directory site
 ```
 
-Open [the phone meter](http://127.0.0.1:8765/) or [the room display](http://127.0.0.1:8765/room.html). Localhost is a secure context on the computer running the server; this preview URL is not usable from a separate phone.
-
-## Use a phone instead
-
-- **Phone only:** Open the [standalone meter](https://jcrossman.github.io/applausometer/) in Safari or Chrome, enter a team name, tap **Start round**, and allow microphone access. Cue the crowd at **Go!**, after the three-second countdown. Repeat from the same phone position. The scoreboard stays in that browser.
-- **Optional paired phone:** On the laptop room display, choose **Open room** under **Measuring phone**. Open the private pairing link on the phone or enter its code on the standalone page. Queue a team on the laptop, then tap **Start round** on the phone. The laptop saves the completed score. End the room to switch back to the laptop microphone.
-
-Paired mode needs both devices online and uses a public PeerJS signaling server to broker a WebRTC data channel. The channel carries the selected team, the live level, and the score, not audio. Pair before screensharing and keep the link private. Networks that block peer-to-peer connections can prevent pairing; rehearse on the venue network or use the laptop microphone. Closing or hiding the measuring page during a round discards that round.
+Open [the local preview](http://127.0.0.1:8765/) on the computer running the server. On a separate phone, open the hosted HTTPS app instead.
 
 GitHub Pages publishes only `site/`. If you host it elsewhere, use HTTPS and serve `.mjs` files as JavaScript. An unencrypted HTTP LAN address won't allow phone microphone access.
 
 ## Scoring and fairness
 
-Each round measures eight seconds of input. The score is a fixed 0–100 mapping of the average squared sample amplitude (a broad, logarithmic loudness scale). Quiet input can score zero; the loudest instant alone does not determine the result. Scores are not calibrated decibels, and equal displayed scores tie.
+Each round measures from microphone activation to **Stop & save score**. The score is a fixed 0–100 mapping of the average squared sample amplitude (a logarithmic loudness scale). A longer round does not earn extra points; use similar durations for fair comparisons. Quiet input can score zero, which is distinct from an unmeasured team. Scores are not calibrated decibels, and equal displayed scores tie. Cancelling, closing, or hiding the page during a measurement discards it.
 
 Keep the same device, browser, microphone, and location for the entire vote. This measures crowd noise, including cheering and speech, not just applause. The app asks the browser to disable gain control, noise suppression, and echo cancellation, but devices may still process the input. A clipping flag means the signal hit the microphone's upper limit often enough that a loud result may be less reliable.
 

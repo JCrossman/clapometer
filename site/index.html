@@ -1,25 +1,18 @@
 <!doctype html>
-<!--
-THESIS: A stage cue and a loudness meter, not a stats dashboard.
-OWN-WORLD: Hackathon gold masthead, forest-green scoreboard, and gold signal marks.
-STORY: Name the team, tap to count in, then cue the crowd on GO. Read the rankings after the round.
-FIRST VIEWPORT: Wordmark above a broad meter with a large clock and full-width start control; standings beside it on wide screens and below it on phones.
-FORM: A portable stage console. The working instrument, not a marketing hero, leads.
--->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#edcc43">
-  <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Compare hackathon crowd reactions with a timed, on-device loudness meter.">
-  <title>Applausometer</title>
+  <meta name="description" content="Measure applause with this device and rank teams by crowd loudness.">
+  <title>Applausometer · Climate + Health Hackathon</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <link rel="stylesheet" href="./room.css?v=2">
+  <script type="module" src="./dashboard.mjs"></script>
 </head>
 <body>
-  <div class="shell">
+  <div class="shell room-shell">
     <header class="masthead">
       <div class="mast-brand">
         <img src="./mark.svg" width="36" height="36" alt="">
@@ -29,19 +22,40 @@ FORM: A portable stage console. The working instrument, not a marketing hero, le
         </div>
       </div>
       <img class="university-logo" src="./university-of-alberta.jpg" width="980" height="320" alt="University of Alberta">
-      <a class="mast-note" href="./room.html">Room display <span aria-hidden="true">↗</span></a>
+      <button id="present" class="secondary" type="button" aria-pressed="false">Presentation view</button>
     </header>
 
     <main>
-      <section class="console" aria-labelledby="round-title">
+      <section id="stage" class="console room-stage" aria-labelledby="stage-title">
         <div class="section-head">
-          <h2 id="round-title">Round meter</h2>
+          <h2 id="stage-title">Measure applause</h2>
           <span id="round-state" class="state" data-phase="idle">Ready</span>
         </div>
+        <form id="team-form" class="team-form">
+          <div class="entry">
+            <label for="team-name">Team name</label>
+            <input id="team-name" name="team" type="text" maxlength="48" autocomplete="off" placeholder="e.g. Team Orbit" aria-describedby="team-feedback" required>
+          </div>
+          <button type="submit" class="secondary" id="team-add">Add team</button>
+        </form>
+        <p id="team-feedback" class="room-feedback" role="status"></p>
+        <div class="stage-controls">
+          <div class="entry" id="stage-picker" hidden>
+            <label for="stage-next">Team to measure</label>
+            <select id="stage-next" disabled><option value="">No unmeasured teams</option></select>
+          </div>
+          <button type="button" class="primary" id="stage-start" hidden>Start applause</button>
+          <button type="button" class="primary" id="stage-stop" hidden>Stop &amp; save score</button>
+          <button type="button" class="text-button" id="stage-cancel" hidden>Cancel measurement</button>
+        </div>
+        <p id="stage-team" class="stage-team" hidden></p>
+        <p id="cue" class="cue" role="status">Add a team to measure applause using this device.</p>
         <div class="instrument">
           <div class="clock">
-            <span id="clock-label" class="instrument-label">Round time</span>
-            <div class="clock-reading"><span id="clock-value" aria-hidden="true">08</span><span class="seconds" aria-hidden="true">s</span></div>
+            <span class="instrument-label">Elapsed</span>
+            <div class="clock-reading">
+              <span id="clock-value">00:00</span>
+            </div>
           </div>
           <div class="signal" aria-hidden="true">
             <div class="instrument-label">Crowd level</div>
@@ -49,74 +63,66 @@ FORM: A portable stage console. The working instrument, not a marketing hero, le
             <div class="scale"><span>Quiet</span><span>Loud</span></div>
           </div>
         </div>
-        <p id="cue" class="cue" aria-live="polite">Start a round, then cue the crowd at “Go!”</p>
-        <form id="round-form">
-          <div class="entry">
-            <label for="team">Team name</label>
-            <input id="team" name="team" type="text" maxlength="48" autocomplete="off" enterkeyhint="go" placeholder="e.g. Team Orbit" aria-describedby="cue">
+        <div class="mic-controls">
+          <div>
+            <p class="round-note"><strong>This device’s microphone</strong></p>
+            <p id="mic-status" class="room-feedback" role="status">Off · Enable to check the level without scoring.</p>
           </div>
-          <button id="start" type="submit" class="primary">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v3m-3 0h6"/></svg>
-            <span>Start round</span>
-          </button>
-          <button id="cancel" type="button" class="secondary cancel" hidden>Cancel round</button>
-        </form>
-        <p class="round-note">Keep the phone in the same spot for every team.</p>
-        <p id="pair-note" class="round-note" hidden>Paired mode. <a href="./index.html">Use this phone only</a></p>
-        <noscript><p class="warning">Enable JavaScript to run the microphone and scoreboard.</p></noscript>
+          <button type="button" class="secondary" id="mic-toggle">Enable microphone</button>
+        </div>
+        <p class="round-note">Keep the same mic and placement for each team.</p>
+        <noscript><p class="warning">Enable JavaScript to use the microphone and scoreboard.</p></noscript>
       </section>
 
-      <section id="phone-leaderboard" class="leaderboard" aria-labelledby="leaderboard-title">
+      <section class="leaderboard room-board" aria-labelledby="leaderboard-title">
         <div class="section-head">
           <h2 id="leaderboard-title">Leaderboard</h2>
-          <span id="count" class="count">0 teams</span>
+          <span id="score-count" class="count">0 scored</span>
         </div>
         <div id="empty" class="empty">
           <svg width="52" height="45" viewBox="0 0 52 45" fill="none" aria-hidden="true"><path d="M2 42h48M6 38V21h12v17m2 0V5h12v33m2 0V27h12v11M24 13h4M10 28h4m24 6h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <p>No scores yet</p>
-          <span>Finish a round to put a team on the board.</span>
+          <p>No teams yet</p>
+          <span>Add teams to compare their applause scores here.</span>
         </div>
         <div id="standings" hidden>
-          <p id="leader-callout" class="leader-callout"></p>
-          <table>
-            <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Score</th></tr></thead>
+          <p id="leader-callout" class="leader-callout" role="status"></p>
+          <table aria-label="Team scores">
+            <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Score / 100</th></tr></thead>
             <tbody id="results"></tbody>
           </table>
         </div>
-        <div class="leaderboard-foot">
-          <span id="save-note" aria-live="polite">Results stay in this browser.</span>
+        <div class="leaderboard-foot room-management">
+          <span id="save-note" role="status"></span>
           <button id="reset" type="button" class="text-button" disabled>Clear scores</button>
         </div>
       </section>
+
+      <section class="console room-management" aria-labelledby="teams-title">
+        <div class="section-head">
+          <h2 id="teams-title">Teams</h2>
+          <span id="team-count" class="count">0 teams</span>
+        </div>
+        <p id="roster-empty" class="room-feedback">Teams you add appear here.</p>
+        <ul id="teams" class="team-list" aria-label="Team roster"></ul>
+      </section>
     </main>
 
-    <footer>
-      <details id="join-room">
-        <summary>Pair with a room display</summary>
-        <form id="join-form" class="join-form">
-          <div class="entry">
-            <label for="join-code">Room code</label>
-            <input id="join-code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="join-feedback" required>
-          </div>
-          <button type="submit" class="secondary">Connect</button>
-        </form>
-        <p id="join-feedback" aria-live="polite">Enter the code shown on the laptop before sharing its screen.</p>
-      </details>
+    <footer class="room-management">
       <details>
         <summary>How scoring works</summary>
-        <p>Every team gets 8 seconds. Higher scores mean a louder crowd over the whole round. The meter hears cheering, clapping, and other sounds. Scores are relative, not calibrated decibels, and your phone or browser may adjust the microphone. Keep the same phone, browser, and placement for everyone.</p>
-        <p>The microphone is used only around each round. No audio is saved or sent anywhere.</p>
+        <p>The score measures average crowd loudness between Start and Stop. A longer round does not earn extra points. Cue the crowd once the meter says “Go!” and use similar durations for every team. Scores are not calibrated decibels.</p>
+        <p>Your audio stays on this device. Only teams and scores are saved. If a calling app such as Teams is using or processing the microphone, test your sharing setup before the vote.</p>
       </details>
     </footer>
   </div>
 
-  <dialog id="reset-dialog" aria-labelledby="reset-title">
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
     <form method="dialog">
-      <h2 id="reset-title">Clear all scores?</h2>
-      <p>This removes every team from this browser’s leaderboard and cannot be undone.</p>
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-body"></p>
       <div class="dialog-actions">
-        <button class="secondary" value="keep" autofocus>Keep scores</button>
-        <button class="primary" value="clear">Clear scores</button>
+        <button class="secondary" value="cancel" autofocus>Cancel</button>
+        <button id="confirm-action" class="primary" value="confirm">Confirm</button>
       </div>
     </form>
   </dialog>

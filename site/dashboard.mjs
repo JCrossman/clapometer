@@ -1,0 +1,398 @@
+import { rankScores, teamName } from './measure.mjs?v=2';
+import { connectMicrophone } from './microphone.mjs?v=2';
+
+const $ = id => document.getElementById(id);
+const storageKey = 'applausometer-room-roster-v1';
+const importedKey = 'applausometer-solo-imported-v2';
+const hasScore = value => Number.isInteger(value) && value >= 0 && value <= 100;
+const freshId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+const phaseLabels = { idle: 'Ready', arming: 'Starting mic', live: 'Measuring', saving: 'Saving', error: 'Not scored', done: 'Score saved' };
+
+let teams = [];
+let selectedId, active, microphone, pendingConfirmation;
+let visibleLevel = 0, roundId = 0;
+let lit = 0;
+const segments = Array.from({ length: 20 }, () => {
+  const bar = document.createElement('span');
+  bar.className = 'segment';
+  return bar;
+});
+$('segments').replaceChildren(...segments);
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(teams));
+    $('save-note').textContent = 'Teams and scores saved in this browser.';
+    return true;
+  } catch {
+    $('save-note').textContent = 'Could not save changes in this browser. Keep this page open.';
+    return false;
+  }
+}
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+    if (!Array.isArray(saved)) throw new Error('Invalid roster');
+    const ids = new Set(), names = new Set();
+    teams = saved.filter(team => {
+      if (!team || typeof team.id !== 'string' || !/^[0-9a-f]{32}$/.test(team.id) || !teamName(team.name) || teamName(team.name) !== team.name) return false;
+      const key = team.name.toLowerCase();
+      if (ids.has(team.id) || names.has(key)) return false;
+      ids.add(team.id);
+      names.add(key);
+      return true;
+    }).map(({ id, name, score, clipped }) => ({ id, name, score: hasScore(score) ? score : null, clipped: clipped === true }));
+    $('save-note').textContent = 'Teams and scores stay in this browser.';
+    if (localStorage.getItem(importedKey)) return;
+    const solo = JSON.parse(localStorage.getItem('applausometer.solo.v1') ?? '[]');
+    if (!Array.isArray(solo)) throw new Error('Invalid standalone results');
+    let imported = false;
+    for (const row of solo) {
+      const original = teamName(row?.name);
+      if (!original || !hasScore(row.score)) continue;
+      let name = original;
+      for (let n = 2; names.has(name.toLowerCase()); n++) {
+        const suffix = ` (${n})`;
+        name = original.slice(0, 48 - suffix.length).trimEnd() + suffix;
+      }
+      names.add(name.toLowerCase());
+      teams.push({ id: freshId(), name, score: row.score, clipped: row.clipped === true });
+      imported = true;
+    }
+    if (!imported || save()) localStorage.setItem(importedKey, '1');
+  } catch {
+    $('save-note').textContent = 'Could not load or import all saved scores.';
+  }
+}
+
+function show(phase, cue, name = '') {
+  $('stage').dataset.phase = $('round-state').dataset.phase = phase;
+  $('round-state').textContent = phaseLabels[phase];
+  $('stage-team').hidden = !name;
+  $('stage-team').textContent = name;
+  $('cue').textContent = cue;
+}
+
+function elapsed(seconds) {
+  const whole = Math.floor(seconds);
+  $('clock-value').textContent = `${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`;
+}
+
+function paintMeter(level) {
+  const count = Math.round(level / 5);
+  if (count === lit) return;
+  segments.forEach((bar, index) => bar.classList.toggle('on', index < count));
+  lit = count;
+}
+
+function renderScores() {
+  const ranked = rankScores(teams.filter(team => team.score !== null));
+  $('score-count').textContent = `${ranked.length} of ${teams.length} scored`;
+  $('empty').hidden = teams.length > 0;
+  $('standings').hidden = !teams.length;
+  const leaders = ranked.filter(team => team.rank === 1).length;
+  const final = ranked.length === teams.length;
+  $('leader-callout').textContent = !leaders ? 'No scores yet' : leaders > 1
+    ? `${final ? 'Final tie' : 'Tie for the lead'}: ${ranked.filter(team => team.rank === 1).map(team => team.name).join(', ')}`
+    : `${final ? 'Winner' : 'Current leader'}: ${ranked[0].name}`;
+  const rankCounts = new Map();
+  for (const { rank } of ranked) rankCounts.set(rank, (rankCounts.get(rank) ?? 0) + 1);
+  const pending = teams.filter(team => team.score === null);
+  $('results').replaceChildren(...[...ranked, ...pending].map(({ rank, name, score, clipped }) => {
+    const row = document.createElement('tr');
+    row.classList.toggle('leading', rank === 1);
+    row.insertCell().textContent = rankCounts.get(rank) > 1 ? `T-${rank}` : rank ?? '—';
+    const teamCell = row.insertCell();
+    teamCell.textContent = name;
+    const scoreCell = row.insertCell();
+    if (score === null) {
+      scoreCell.className = 'unmeasured';
+      scoreCell.textContent = 'Not measured';
+      return row;
+    }
+    scoreCell.textContent = score;
+    const track = document.createElement('span');
+    const fill = document.createElement('span');
+    track.className = 'score-track';
+    track.setAttribute('aria-hidden', 'true');
+    fill.style.width = `${score}%`;
+    track.append(fill);
+    teamCell.append(track);
+    if (clipped) {
+      const note = document.createElement('span');
+      note.className = 'clip-note';
+      note.textContent = 'Clipped';
+      scoreCell.append(note);
+    }
+    return row;
+  }));
+}
+
+const selectedTeam = () => teams.find(team => team.id === selectedId && team.score === null);
+
+function renderTeams() {
+  const remaining = teams.filter(team => team.score === null);
+  const team = selectedTeam() ?? remaining[0];
+  selectedId = team?.id;
+  const chooser = $('stage-next');
+  chooser.replaceChildren(...remaining.map(item => new Option(item.name, item.id)));
+  chooser.value = selectedId ?? '';
+  chooser.disabled = Boolean(active) || !team;
+  $('stage-picker').hidden = !team || Boolean(active);
+  $('stage-start').hidden = !team || Boolean(active);
+  $('stage-start').textContent = team ? `Start applause for ${team.name}` : 'Start applause';
+  $('stage-stop').hidden = !active || active.phase === 'arming';
+  $('stage-stop').setAttribute('aria-disabled', String(active?.phase === 'saving'));
+  $('stage-stop').textContent = active?.phase === 'saving' ? 'Saving score…' : 'Stop & save score';
+  $('stage-cancel').hidden = !active || active.phase === 'saving';
+  $('mic-toggle').disabled = Boolean(active);
+  $('team-add').disabled = $('team-name').readOnly = Boolean(active);
+  $('team-count').textContent = `${teams.length} ${teams.length === 1 ? 'team' : 'teams'}`;
+  $('roster-empty').hidden = teams.length > 0;
+  $('reset').disabled = Boolean(active) || !teams.some(item => item.score !== null);
+  $('teams').replaceChildren(...teams.map(item => {
+    const row = document.createElement('li');
+    const name = document.createElement('span');
+    name.className = 'roster-name';
+    name.textContent = item.name;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'text-button';
+    button.textContent = 'Remove';
+    button.setAttribute('aria-label', `Remove ${item.name}`);
+    button.disabled = Boolean(active);
+    button.addEventListener('click', () => remove(item));
+    row.append(name, button);
+    return row;
+  }));
+}
+
+$('stage-next').addEventListener('change', event => {
+  selectedId = event.target.value;
+  $('stage-start').textContent = `Start applause for ${selectedTeam().name}`;
+});
+
+function restoreFocus() {
+  if (!document.hidden) ($(selectedTeam() ? 'stage-start' : 'team-name')).focus({ preventScroll: true });
+}
+
+function micStatus(text, error = false) {
+  const status = $('mic-status');
+  if (status.textContent !== text) status.textContent = text;
+  status.toggleAttribute('data-error', error);
+  $('mic-toggle').textContent = microphone ? 'Turn off microphone' : 'Enable microphone';
+}
+
+function resetMeter() {
+  visibleLevel = 0;
+  paintMeter(0);
+}
+
+function closeMic(message, error = false) {
+  microphone?.controller.abort();
+  microphone = undefined;
+  resetMeter();
+  micStatus(message, error);
+}
+
+function finishRound(message, error = false, focus = true) {
+  if (!active) return;
+  clearTimeout(active.wait);
+  const { team } = active;
+  active = undefined;
+  if (error) elapsed(0);
+  show(error ? 'error' : 'idle', message, error ? team.name : '');
+  renderTeams();
+  if (focus) restoreFocus();
+}
+
+function beginScoring() {
+  if (!active || !microphone?.ready || !microphone.send || active.sent) return;
+  active.sent = true;
+  resetMeter();
+  microphone.send('start', active.id);
+  active.wait = setTimeout(() => {
+    const message = 'No microphone input arrived. Check your input and try again.';
+    closeMic(message, true);
+    finishRound('No score was saved. Check the microphone and try again.', true);
+  }, 3_000);
+}
+
+async function enableMic() {
+  const device = { controller: new AbortController(), ready: false };
+  microphone = device;
+  micStatus('Starting microphone… Allow access if asked.');
+  device.send = await connectMicrophone(device.controller.signal, data => {
+    if (microphone !== device) return;
+    if (data.type === 'error' && data.id === undefined) {
+      closeMic(data.message, true);
+      finishRound('No score was saved. Check the microphone and try again.', true);
+      return;
+    }
+    if (data.type === 'level' && data.id === null) {
+      device.ready = true;
+      if (active) {
+        beginScoring();
+        return;
+      }
+      visibleLevel = Math.max(data.level, visibleLevel * 0.8);
+      paintMeter(visibleLevel);
+      micStatus(visibleLevel >= 2.5 ? 'Input detected · Not scoring' : 'Quiet · Speak or clap to check. Not scoring.');
+      return;
+    }
+    if (!active || data.id !== active.id) return;
+    const { team } = active;
+    if (data.type === 'live') {
+      clearTimeout(active.wait);
+      active.phase = 'live';
+      show('live', 'Go! Cue the crowd, then stop to save the score.', team.name);
+      micStatus('On · Scoring this team');
+      renderTeams();
+      if (document.activeElement === $('stage-cancel')) $('stage-stop').focus({ preventScroll: true });
+    } else if (data.type === 'level' && active.phase === 'live') {
+      visibleLevel = Math.max(data.level, visibleLevel * 0.8);
+      paintMeter(visibleLevel);
+      elapsed(data.seconds);
+    } else if (data.type === 'result' && active.phase === 'saving') {
+      const restore = document.activeElement === $('stage-stop');
+      clearTimeout(active.wait);
+      active = undefined;
+      resetMeter();
+      team.score = data.score;
+      team.clipped = data.clipped;
+      const saved = save();
+      elapsed(data.seconds);
+      show('done', `${team.name} scored ${data.score} / 100.${data.clipped ? ' The microphone clipped.' : ''}${saved ? '' : ' Score is only on this page.'}`);
+      micStatus('On · Not scoring');
+      renderScores();
+      renderTeams();
+      if (restore) restoreFocus();
+    } else if (data.type === 'error') {
+      micStatus('On · Not scoring');
+      finishRound(data.message, true);
+    }
+  });
+  if (microphone === device) beginScoring();
+}
+
+$('mic-toggle').addEventListener('click', () => {
+  if (active) return;
+  if (microphone) closeMic('Off · Enable to check the level without scoring.');
+  else void enableMic();
+});
+
+$('stage-start').addEventListener('click', () => {
+  const team = selectedTeam();
+  if (active || !team) return;
+  active = { id: ++roundId, team, phase: 'arming' };
+  elapsed(0);
+  show('arming', microphone?.ready ? 'Starting measurement…' : 'Allow microphone access if your browser asks.', team.name);
+  renderTeams();
+  $('stage-cancel').focus({ preventScroll: true });
+  if (!microphone) void enableMic();
+  else beginScoring();
+});
+
+$('stage-stop').addEventListener('click', () => {
+  if (active?.phase !== 'live') return;
+  active.phase = 'saving';
+  show('saving', 'Finishing measurement…', selectedTeam().name);
+  renderTeams();
+  microphone.send('stop', active.id);
+  active.wait = setTimeout(() => {
+    closeMic('Microphone stopped responding. Enable it and try again.', true);
+    finishRound('Could not save this measurement. Try again.', true);
+  }, 3_000);
+});
+
+$('stage-cancel').addEventListener('click', () => {
+  if (!active || active.phase === 'saving') return;
+  if (microphone?.ready) {
+    microphone.send('cancel', active.id);
+    micStatus('On · Not scoring');
+  } else closeMic('Off · Enable to check the level without scoring.');
+  resetMeter();
+  elapsed(0);
+  finishRound('Measurement cancelled. No score was saved.');
+});
+
+const dialog = $('confirm-dialog');
+function confirmAction(title, body, label, callback) {
+  pendingConfirmation = callback;
+  $('confirm-title').textContent = title;
+  $('confirm-body').textContent = body;
+  $('confirm-action').textContent = label;
+  dialog.returnValue = 'cancel';
+  dialog.showModal();
+}
+
+dialog.addEventListener('close', () => {
+  const callback = pendingConfirmation;
+  pendingConfirmation = undefined;
+  if (dialog.returnValue === 'confirm' && !active) callback?.();
+});
+
+function remove(team) {
+  confirmAction('Remove team?', `Remove ${team.name}${team.score !== null ? ' and their score' : ''}?`, 'Remove team', () => {
+    teams = teams.filter(item => item !== team);
+    save();
+    renderScores();
+    renderTeams();
+    show('idle', teams.length ? `${team.name} was removed.` : 'Add a team to measure applause using this device.');
+    elapsed(0);
+    $('team-name').focus();
+  });
+}
+
+$('team-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (active) return;
+  const input = $('team-name');
+  const name = teamName(input.value);
+  const feedback = $('team-feedback');
+  if (!name || teams.some(team => team.name.toLowerCase() === name.toLowerCase())) {
+    input.setAttribute('aria-invalid', 'true');
+    feedback.textContent = name ? 'That team is already on the roster.' : 'Enter a valid team name, up to 48 characters.';
+    feedback.setAttribute('data-error', '');
+    input.focus();
+    return;
+  }
+  teams.push({ id: freshId(), name, score: null, clipped: false });
+  input.value = '';
+  input.removeAttribute('aria-invalid');
+  feedback.textContent = `${name} added.`;
+  feedback.removeAttribute('data-error');
+  save();
+  renderScores();
+  renderTeams();
+  show('idle', 'Start when the crowd is ready.');
+  elapsed(0);
+  input.focus();
+});
+
+$('reset').addEventListener('click', () => {
+  confirmAction('Clear all scores?', 'This resets the leaderboard and keeps the team roster. It cannot be undone.', 'Clear scores', () => {
+    for (const team of teams) {
+      team.score = null;
+      team.clipped = false;
+    }
+    save();
+    renderScores();
+    renderTeams();
+    elapsed(0);
+    show('idle', 'Scores cleared. Start when the crowd is ready.');
+    restoreFocus();
+  });
+});
+
+$('present').addEventListener('click', () => {
+  const presenting = document.body.classList.toggle('presenting');
+  $('present').setAttribute('aria-pressed', String(presenting));
+  $('present').textContent = presenting ? 'Exit presentation' : 'Presentation view';
+});
+
+load();
+renderTeams();
+renderScores();
+if (teams.length) show('idle', selectedTeam() ? 'Start when the crowd is ready.' : 'All teams scored. Add a team to keep going.');
