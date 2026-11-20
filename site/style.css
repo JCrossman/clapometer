@@ -31,7 +31,7 @@ button:disabled { cursor: default; }
 .mast-brand { display: flex; align-items: center; gap: .75rem; min-width: 0; }
 .mast-brand img { flex: none; }
 .mast-title p { margin-top: .25rem; color: #23462d; font-size: .75rem; font-weight: 750; letter-spacing: .065em; text-transform: uppercase; }
-.university-logo { display: block; flex: none; width: 3.5rem; height: auto; border-radius: .375rem; }
+.university-logo { display: block; flex: none; width: 3.5rem; height: auto; }
 .masthead a:hover { color: var(--ink); }
 .masthead :focus-visible { outline-color: var(--instrument); }
 a { color: var(--text); text-underline-offset: .2em; }
