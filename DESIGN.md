@@ -170,7 +170,7 @@ The form language uses softly rounded rectangular panels, smaller rounded instru
 - **Error / Read-only:** Invalid fields use the soft danger color for their border; read-only fields return to the quiet panel rule.
 
 ### Navigation
-- **Style:** The masthead keeps the Applausometer mark and title alongside the supplied University of Alberta botanical emblem, with its white background removed so the gold shows through. The [official transparent Microsoft logo](https://github.com/microsoft/opensource.microsoft.com/blob/main/src/assets/images/Microsoft-logo-white.svg) sits directly on the dark green footer in both host and Presentation views, without a badge.
+- **Style:** The masthead keeps the Applausometer mark and title alongside the supplied University of Alberta botanical emblem. Its transparent artwork sits on a rounded tile in pale hackathon gold (`#f7e28a`). The [official transparent Microsoft logo](https://github.com/microsoft/opensource.microsoft.com/blob/main/src/assets/images/Microsoft-logo-white.svg) sits directly on the dark green footer in both host and Presentation views, without a badge.
 
 ### Stage Instrument
 The meter pairs a tabular elapsed clock with a live dBFS readout and twenty discrete level segments. The meter and leaderboard bars share a −90 to 0 dBFS scale. Presentation mode enlarges the stage and results and hides secondary management controls.
