@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Clapometer share card</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      width: 1200px;
+      height: 630px;
+      margin: 0;
+      background: #122a20;
+      font: 32px/1.2 system-ui, sans-serif;
+    }
+    main {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 64px 72px;
+      color: #141807;
+      background: #edcc43;
+    }
+    .brand { display: flex; align-items: center; gap: 20px; }
+    .university {
+      padding: 6px;
+      background: #f7e28a;
+      border-radius: 12px;
+    }
+    h1 { margin: 26px 0 8px; font-size: 104px; line-height: 1.02; letter-spacing: -.04em; }
+    p { margin: 0; }
+    .event { color: #23462d; font-weight: 750; font-size: 25px; letter-spacing: .065em; text-transform: uppercase; }
+    .description { max-width: 490px; margin-top: 40px; }
+    svg { align-self: center; justify-self: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <img src="../site/mark.svg" alt="" width="72" height="72">
+      <img class="university" src="../site/university-of-alberta-emblem-transparent.png" alt="University of Alberta botanical U/A emblem" width="72" height="72">
+    </div>
+    <h1>Clapometer</h1>
+    <p class="event">Climate + Health Hackathon</p>
+    <p class="description">Measure applause.<br>Rank teams by crowd loudness.</p>
+  </main>
+  <svg width="288" height="304" viewBox="0 0 288 304" aria-hidden="true">
+    <path d="M0 64h288M0 152h288M0 240h288" fill="none" stroke="#416450" stroke-width="2"/>
+    <g fill="#edcc43">
+      <rect x="36" y="106" width="36" height="92" rx="6"/>
+      <rect x="96" y="66" width="36" height="172" rx="6"/>
+      <rect x="156" y="16" width="36" height="272" rx="6"/>
+      <rect x="216" y="94" width="36" height="116" rx="6"/>
+    </g>
+  </svg>
+</body>
+</html>

@@ -12,6 +12,8 @@ Use **Remove** in the team roster to delete a team. There is no rename control; 
 
 The GitHub Pages link is public even though the source repository is private.
 
+The public link-preview image is `site/share-card.png`. To update it, render `artwork/share-card.html` at 1200 × 630 CSS pixels at 1× scale and check that the image and Open Graph metadata in `site/index.html` agree.
+
 Use **Enable microphone** to check the input before scoring. The idle meter shows room sound without scoring; **Turn off microphone** releases it when you're done. Use the same microphone, browser, and placement for every team. Test with your intended screensharing setup: Teams and other calling apps may also use the microphone or process its input.
 
 ## Run locally
