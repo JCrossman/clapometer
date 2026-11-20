@@ -31,10 +31,7 @@ button:disabled { cursor: default; }
 .mast-brand { display: flex; align-items: center; gap: .75rem; min-width: 0; }
 .mast-brand img { flex: none; }
 .mast-title p { margin-top: .25rem; color: #23462d; font-size: .75rem; font-weight: 750; letter-spacing: .065em; text-transform: uppercase; }
-.mast-logos { display: flex; align-items: center; gap: .5rem; flex: none; }
 .university-logo { display: block; flex: none; width: 3.5rem; height: auto; border-radius: .375rem; }
-.microsoft-logo { display: block; padding: .5rem .625rem; background: #fff; border-radius: .375rem; }
-.microsoft-logo img { display: block; width: 7.5rem; height: auto; }
 .masthead a:hover { color: var(--ink); }
 .masthead :focus-visible { outline-color: var(--instrument); }
 a { color: var(--text); text-underline-offset: .2em; }
@@ -114,6 +111,8 @@ tr.leading td:last-child { color: var(--amber); font-weight: 750; }
 .text-button:not(:disabled):hover { color: var(--amber); }
 .text-button:disabled { color: var(--muted); text-decoration: none; }
 footer { margin-top: .75rem; color: var(--muted); font-size: .875rem; }
+.dashboard-footer { display: flex; align-items: start; justify-content: space-between; gap: .75rem; margin-top: 1.25rem; padding-block-start: .75rem; border-top: 1px solid var(--line); }
+.microsoft-logo { display: block; flex: none; width: 7.5rem; height: auto; margin-block: .5rem; margin-inline-start: auto; }
 summary { min-height: 2.75rem; width: fit-content; padding-block: .7rem; color: var(--text); cursor: pointer; font-weight: 650; }
 summary:hover { color: var(--amber); }
 details p { max-width: 66ch; margin-bottom: .75rem; }
@@ -125,7 +124,7 @@ dialog p { color: var(--muted); margin-block: .75rem 1rem; }
 @media (max-width: 32rem) {
   .masthead h1 { font-size: 1.25rem; }
   .university-logo { width: 2.75rem; }
-  .microsoft-logo img { width: 6rem; }
+  .microsoft-logo { width: 6rem; }
 }
 @media (max-width: 22rem) {
   .mast-title p { font-size: .6875rem; letter-spacing: .05em; }

@@ -7,7 +7,7 @@
   <meta name="description" content="Measure applause with this device and rank teams by crowd loudness.">
   <title>Applausometer · Climate + Health Hackathon</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=4">
+  <link rel="stylesheet" href="./style.css?v=5">
   <link rel="stylesheet" href="./room.css?v=3">
   <script type="module" src="./dashboard.mjs?v=3"></script>
 </head>
@@ -21,12 +21,7 @@
           <p>Climate + Health Hackathon</p>
         </div>
       </div>
-      <div class="mast-logos">
-        <img class="university-logo" src="./university-of-alberta-emblem.png" width="800" height="800" alt="University of Alberta botanical U/A emblem">
-        <span class="microsoft-logo">
-          <img src="./microsoft-logo.svg" width="604" height="129" alt="Microsoft">
-        </span>
-      </div>
+      <img class="university-logo" src="./university-of-alberta-emblem.png" width="800" height="800" alt="University of Alberta botanical U/A emblem">
       <button id="present" class="secondary" type="button" aria-pressed="false">Presentation view</button>
     </header>
 
@@ -116,12 +111,13 @@
       </section>
     </main>
 
-    <footer class="room-management">
-      <details>
+    <footer class="dashboard-footer">
+      <details class="room-management">
         <summary>How scoring works</summary>
         <p>dBFS means decibels relative to the microphone’s digital full scale. A reading of 0.0 dBFS is at full scale, not silence. The result is calculated from average signal energy between Start and Stop. Bars share a −90 to 0 dBFS scale; quieter signals still show their actual readings.</p>
         <p>Your audio stays on this device. Only teams and scores are saved. If a calling app such as Teams is using or processing the microphone, test your sharing setup before the vote.</p>
       </details>
+      <img class="microsoft-logo" src="./microsoft-logo-white.svg" width="604" height="129" alt="Microsoft">
     </footer>
   </div>
 
