@@ -30,8 +30,13 @@
 .room-stage #clock-value { font-size: clamp(1.5rem, 4.1vw, 3.75rem); }
 .room-stage .segments { height: clamp(2.25rem, 6vw, 5rem); }
 .room-stage .scale { font-size: .75rem; }
+.signal-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem .5rem; }
+.live-reading { font-size: clamp(1.125rem, 3vw, 2rem); font-variant-numeric: tabular-nums; font-weight: 750; line-height: 1.15; white-space: nowrap; }
+.live-reading .instrument-label { vertical-align: baseline; }
+.legacy-note { padding: 0 .875rem .75rem; color: var(--muted); font-size: .875rem; }
 .room-board th:first-child { width: 3.75rem; }
 .room-board th:last-child { width: 6rem; white-space: nowrap; padding-inline: .5rem .875rem; }
+.room-board td:last-child:not(.unmeasured) { white-space: nowrap; }
 .room-board .unmeasured { color: var(--muted); font-size: .75rem; font-weight: 500; }
 .score-track { display: block; height: .45rem; margin-top: .45rem; border-radius: .375rem; background: var(--instrument); overflow: hidden; }
 .score-track span { display: block; height: 100%; background: var(--muted); }

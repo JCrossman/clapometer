@@ -24,7 +24,9 @@ GitHub Pages publishes only `site/`. If you host it elsewhere, use HTTPS and ser
 
 ## Scoring and fairness
 
-Each round measures from microphone activation to **Stop & save score**. The score is a fixed 0–100 mapping of the average squared sample amplitude (a logarithmic loudness scale). A longer round does not earn extra points; use similar durations for fair comparisons. Quiet input can score zero, which is distinct from an unmeasured team. Scores are not calibrated decibels, and equal displayed scores tie. Cancelling, closing, or hiding the page during a measurement discards it.
+The live meter and leaderboard show **dBFS**: decibels relative to the microphone's digital full scale, not calibrated room dB SPL. Closer to 0 is louder; 0 dBFS is full scale, not silence. The round result uses average squared sample amplitude between Start and Stop and excludes the microphone check. Use similar durations for fair comparisons. The shared bars span −90 to 0 dBFS; weaker signals still show the actual number. Equal displayed readings tie, and silence is distinct from no measurement.
+
+Old 0–100 scores are retained as unranked legacy scores. Select a team to remeasure it in dBFS. Cancelling, closing, or hiding the page during a measurement discards that attempt without replacing the previous result.
 
 Keep the same device, browser, microphone, and location for the entire vote. This measures crowd noise, including cheering and speech, not just applause. The app asks the browser to disable gain control, noise suppression, and echo cancellation, but devices may still process the input. A clipping flag means the signal hit the microphone's upper limit often enough that a loud result may be less reliable.
 

@@ -85,7 +85,7 @@ export async function connectMicrophone(signal, notify) {
     const resumeError = await resumed;
     if (finished) return;
     if (resumeError) throw resumeError;
-    await context.audioWorklet.addModule(new URL('./meter-worklet.mjs?v=2', import.meta.url));
+    await context.audioWorklet.addModule(new URL('./meter-worklet.mjs?v=3', import.meta.url));
     if (finished) return;
     source = context.createMediaStreamSource(stream);
     node = new AudioWorkletNode(context, 'crowd-meter', { channelCount: 1, channelCountMode: 'explicit' });

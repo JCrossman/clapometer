@@ -8,8 +8,8 @@
   <title>Applausometer · Climate + Health Hackathon</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=2">
-  <link rel="stylesheet" href="./room.css?v=2">
-  <script type="module" src="./dashboard.mjs"></script>
+  <link rel="stylesheet" href="./room.css?v=3">
+  <script type="module" src="./dashboard.mjs?v=3"></script>
 </head>
 <body>
   <div class="shell room-shell">
@@ -57,10 +57,13 @@
               <span id="clock-value">00:00</span>
             </div>
           </div>
-          <div class="signal" aria-hidden="true">
-            <div class="instrument-label">Crowd level</div>
-            <div id="segments" class="segments"></div>
-            <div class="scale"><span>Quiet</span><span>Loud</span></div>
+          <div class="signal">
+            <div class="signal-head">
+              <span class="instrument-label">Mic level</span>
+              <span class="live-reading"><span id="live-dbfs">—</span> <span class="instrument-label">dBFS</span></span>
+            </div>
+            <div id="segments" class="segments" aria-hidden="true"></div>
+            <div class="scale" aria-hidden="true"><span>−90</span><span>0</span></div>
           </div>
         </div>
         <div class="mic-controls">
@@ -70,7 +73,7 @@
           </div>
           <button type="button" class="secondary" id="mic-toggle">Enable microphone</button>
         </div>
-        <p class="round-note">Keep the same mic and placement for each team.</p>
+        <p class="round-note">dBFS is device-relative, not room dB SPL. Closer to 0 is louder. Use the same mic and placement for each team.</p>
         <noscript><p class="warning">Enable JavaScript to use the microphone and scoreboard.</p></noscript>
       </section>
 
@@ -86,8 +89,9 @@
         </div>
         <div id="standings" hidden>
           <p id="leader-callout" class="leader-callout" role="status"></p>
-          <table aria-label="Team scores">
-            <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Score / 100</th></tr></thead>
+          <p id="legacy-note" class="legacy-note" hidden>Legacy scores are unranked. Select those teams to remeasure in dBFS.</p>
+          <table aria-label="Team average microphone levels in dBFS">
+            <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Avg dBFS</th></tr></thead>
             <tbody id="results"></tbody>
           </table>
         </div>
@@ -110,7 +114,7 @@
     <footer class="room-management">
       <details>
         <summary>How scoring works</summary>
-        <p>The score measures average crowd loudness between Start and Stop. A longer round does not earn extra points. Cue the crowd once the meter says “Go!” and use similar durations for every team. Scores are not calibrated decibels.</p>
+        <p>dBFS means decibels relative to the microphone’s digital full scale. A reading of 0.0 dBFS is at full scale, not silence. The result is calculated from average signal energy between Start and Stop. Bars share a −90 to 0 dBFS scale; quieter signals still show their actual readings.</p>
         <p>Your audio stays on this device. Only teams and scores are saved. If a calling app such as Teams is using or processing the microphone, test your sharing setup before the vote.</p>
       </details>
     </footer>

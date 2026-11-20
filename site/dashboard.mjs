@@ -1,5 +1,5 @@
-import { rankScores, teamName } from './measure.mjs?v=2';
-import { connectMicrophone } from './microphone.mjs?v=2';
+import { levelPercent, rankReadings, savedReading, teamName } from './measure.mjs?v=3';
+import { connectMicrophone } from './microphone.mjs?v=3';
 
 const $ = id => document.getElementById(id);
 const storageKey = 'applausometer-room-roster-v1';
@@ -10,7 +10,7 @@ const phaseLabels = { idle: 'Ready', arming: 'Starting mic', live: 'Measuring', 
 
 let teams = [];
 let selectedId, active, microphone, pendingConfirmation;
-let visibleLevel = 0, roundId = 0;
+let nextReadout = 0, roundId = 0;
 let lit = 0;
 const segments = Array.from({ length: 20 }, () => {
   const bar = document.createElement('span');
@@ -42,7 +42,7 @@ function load() {
       ids.add(team.id);
       names.add(key);
       return true;
-    }).map(({ id, name, score, clipped }) => ({ id, name, score: hasScore(score) ? score : null, clipped: clipped === true }));
+    }).map(team => ({ id: team.id, name: team.name, ...savedReading(team) }));
     $('save-note').textContent = 'Teams and scores stay in this browser.';
     if (localStorage.getItem(importedKey)) return;
     const solo = JSON.parse(localStorage.getItem('applausometer.solo.v1') ?? '[]');
@@ -79,46 +79,60 @@ function elapsed(seconds) {
   $('clock-value').textContent = `${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`;
 }
 
-function paintMeter(level) {
-  const count = Math.round(level / 5);
+function formatDbfs(dbfs) {
+  return dbfs === 'silence' ? 'Silence' : dbfs === undefined ? '—' : dbfs.toFixed(1).replace('-', '−');
+}
+
+function paintMeter(dbfs) {
+  const count = Math.round(levelPercent(dbfs) / 5);
   if (count === lit) return;
   segments.forEach((bar, index) => bar.classList.toggle('on', index < count));
   lit = count;
 }
 
+function showLevel(dbfs) {
+  paintMeter(dbfs);
+  const now = performance.now();
+  if (now < nextReadout) return;
+  nextReadout = now + 200;
+  $('live-dbfs').textContent = formatDbfs(dbfs);
+}
+
 function renderScores() {
-  const ranked = rankScores(teams.filter(team => team.score !== null));
-  $('score-count').textContent = `${ranked.length} of ${teams.length} scored`;
+  const ranked = rankReadings(teams);
+  $('score-count').textContent = `${ranked.length} of ${teams.length} in dBFS`;
   $('empty').hidden = teams.length > 0;
   $('standings').hidden = !teams.length;
   const leaders = ranked.filter(team => team.rank === 1).length;
   const final = ranked.length === teams.length;
-  $('leader-callout').textContent = !leaders ? 'No scores yet' : leaders > 1
+  const pending = teams.filter(team => team.dbfs === undefined);
+  $('legacy-note').hidden = !pending.some(team => team.score !== null);
+  $('leader-callout').textContent = !leaders ? 'No dBFS readings yet' : ranked[0].dbfs === 'silence'
+    ? 'No signal in measured rounds' : leaders > 1
     ? `${final ? 'Final tie' : 'Tie for the lead'}: ${ranked.filter(team => team.rank === 1).map(team => team.name).join(', ')}`
     : `${final ? 'Winner' : 'Current leader'}: ${ranked[0].name}`;
   const rankCounts = new Map();
   for (const { rank } of ranked) rankCounts.set(rank, (rankCounts.get(rank) ?? 0) + 1);
-  const pending = teams.filter(team => team.score === null);
-  $('results').replaceChildren(...[...ranked, ...pending].map(({ rank, name, score, clipped }) => {
+  $('results').replaceChildren(...[...ranked, ...pending].map(({ rank, name, dbfs, score, clipped }) => {
     const row = document.createElement('tr');
     row.classList.toggle('leading', rank === 1);
     row.insertCell().textContent = rankCounts.get(rank) > 1 ? `T-${rank}` : rank ?? '—';
     const teamCell = row.insertCell();
     teamCell.textContent = name;
     const scoreCell = row.insertCell();
-    if (score === null) {
+    if (dbfs === undefined) {
       scoreCell.className = 'unmeasured';
-      scoreCell.textContent = 'Not measured';
-      return row;
+      scoreCell.textContent = score === null ? 'Not measured' : `${score}/100 · Legacy`;
+    } else {
+      scoreCell.textContent = formatDbfs(dbfs);
+      const track = document.createElement('span');
+      const fill = document.createElement('span');
+      track.className = 'score-track';
+      track.setAttribute('aria-hidden', 'true');
+      fill.style.width = `${levelPercent(dbfs)}%`;
+      track.append(fill);
+      teamCell.append(track);
     }
-    scoreCell.textContent = score;
-    const track = document.createElement('span');
-    const fill = document.createElement('span');
-    track.className = 'score-track';
-    track.setAttribute('aria-hidden', 'true');
-    fill.style.width = `${score}%`;
-    track.append(fill);
-    teamCell.append(track);
     if (clipped) {
       const note = document.createElement('span');
       note.className = 'clip-note';
@@ -129,19 +143,24 @@ function renderScores() {
   }));
 }
 
-const selectedTeam = () => teams.find(team => team.id === selectedId && team.score === null);
+const selectedTeam = () => teams.find(team => team.id === selectedId);
+const hasResult = team => team.dbfs !== undefined || team.score !== null;
 
 function renderTeams() {
-  const remaining = teams.filter(team => team.score === null);
+  const remaining = teams.filter(team => team.dbfs === undefined);
+  const measured = teams.filter(team => team.dbfs !== undefined);
   const team = selectedTeam() ?? remaining[0];
   selectedId = team?.id;
   const chooser = $('stage-next');
-  chooser.replaceChildren(...remaining.map(item => new Option(item.name, item.id)));
+  chooser.replaceChildren(new Option('Choose a team to measure', ''),
+    ...remaining.map(item => new Option(item.score === null ? item.name : `${item.name} (legacy)`, item.id)),
+    ...measured.map(item => new Option(`${item.name} (remeasure)`, item.id)));
+  chooser.options[0].disabled = true;
   chooser.value = selectedId ?? '';
-  chooser.disabled = Boolean(active) || !team;
-  $('stage-picker').hidden = !team || Boolean(active);
+  chooser.disabled = Boolean(active) || !teams.length;
+  $('stage-picker').hidden = !teams.length || Boolean(active);
   $('stage-start').hidden = !team || Boolean(active);
-  $('stage-start').textContent = team ? `Start applause for ${team.name}` : 'Start applause';
+  $('stage-start').textContent = team ? `${hasResult(team) ? 'Remeasure' : 'Start applause for'} ${team.name}` : 'Start applause';
   $('stage-stop').hidden = !active || active.phase === 'arming';
   $('stage-stop').setAttribute('aria-disabled', String(active?.phase === 'saving'));
   $('stage-stop').textContent = active?.phase === 'saving' ? 'Saving score…' : 'Stop & save score';
@@ -150,7 +169,7 @@ function renderTeams() {
   $('team-add').disabled = $('team-name').readOnly = Boolean(active);
   $('team-count').textContent = `${teams.length} ${teams.length === 1 ? 'team' : 'teams'}`;
   $('roster-empty').hidden = teams.length > 0;
-  $('reset').disabled = Boolean(active) || !teams.some(item => item.score !== null);
+  $('reset').disabled = Boolean(active) || !teams.some(hasResult);
   $('teams').replaceChildren(...teams.map(item => {
     const row = document.createElement('li');
     const name = document.createElement('span');
@@ -170,11 +189,11 @@ function renderTeams() {
 
 $('stage-next').addEventListener('change', event => {
   selectedId = event.target.value;
-  $('stage-start').textContent = `Start applause for ${selectedTeam().name}`;
+  renderTeams();
 });
 
 function restoreFocus() {
-  if (!document.hidden) ($(selectedTeam() ? 'stage-start' : 'team-name')).focus({ preventScroll: true });
+  if (!document.hidden) ($(selectedTeam() ? 'stage-start' : teams.length ? 'stage-next' : 'team-name')).focus({ preventScroll: true });
 }
 
 function micStatus(text, error = false) {
@@ -185,8 +204,8 @@ function micStatus(text, error = false) {
 }
 
 function resetMeter() {
-  visibleLevel = 0;
-  paintMeter(0);
+  nextReadout = 0;
+  showLevel(undefined);
 }
 
 function closeMic(message, error = false) {
@@ -236,9 +255,8 @@ async function enableMic() {
         beginScoring();
         return;
       }
-      visibleLevel = Math.max(data.level, visibleLevel * 0.8);
-      paintMeter(visibleLevel);
-      micStatus(visibleLevel >= 2.5 ? 'Input detected · Not scoring' : 'Quiet · Speak or clap to check. Not scoring.');
+      showLevel(data.dbfs);
+      micStatus(Number.isFinite(data.dbfs) ? 'Input detected · Not scoring' : 'No signal · Speak or clap to check. Not scoring.');
       return;
     }
     if (!active || data.id !== active.id) return;
@@ -251,19 +269,20 @@ async function enableMic() {
       renderTeams();
       if (document.activeElement === $('stage-cancel')) $('stage-stop').focus({ preventScroll: true });
     } else if (data.type === 'level' && active.phase === 'live') {
-      visibleLevel = Math.max(data.level, visibleLevel * 0.8);
-      paintMeter(visibleLevel);
+      showLevel(data.dbfs);
       elapsed(data.seconds);
     } else if (data.type === 'result' && active.phase === 'saving') {
       const restore = document.activeElement === $('stage-stop');
       clearTimeout(active.wait);
       active = undefined;
       resetMeter();
-      team.score = data.score;
+      team.dbfs = data.dbfs;
       team.clipped = data.clipped;
+      selectedId = undefined;
       const saved = save();
       elapsed(data.seconds);
-      show('done', `${team.name} scored ${data.score} / 100.${data.clipped ? ' The microphone clipped.' : ''}${saved ? '' : ' Score is only on this page.'}`);
+      const result = data.dbfs === 'silence' ? 'no signal (digital silence)' : `${formatDbfs(data.dbfs)} dBFS average`;
+      show('done', `${team.name}: ${result}.${data.clipped ? ' The microphone clipped.' : ''}${saved ? '' : ' Result is only on this page.'}`);
       micStatus('On · Not scoring');
       renderScores();
       renderTeams();
@@ -334,7 +353,7 @@ dialog.addEventListener('close', () => {
 });
 
 function remove(team) {
-  confirmAction('Remove team?', `Remove ${team.name}${team.score !== null ? ' and their score' : ''}?`, 'Remove team', () => {
+  confirmAction('Remove team?', `Remove ${team.name}${hasResult(team) ? ' and their result' : ''}?`, 'Remove team', () => {
     teams = teams.filter(item => item !== team);
     save();
     renderScores();
@@ -375,6 +394,7 @@ $('reset').addEventListener('click', () => {
   confirmAction('Clear all scores?', 'This resets the leaderboard and keeps the team roster. It cannot be undone.', 'Clear scores', () => {
     for (const team of teams) {
       team.score = null;
+      delete team.dbfs;
       team.clipped = false;
     }
     save();
@@ -395,4 +415,4 @@ $('present').addEventListener('click', () => {
 load();
 renderTeams();
 renderScores();
-if (teams.length) show('idle', selectedTeam() ? 'Start when the crowd is ready.' : 'All teams scored. Add a team to keep going.');
+if (teams.length) show('idle', selectedTeam() ? 'Start when the crowd is ready.' : 'All teams measured. Choose a team to remeasure.');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createMeter, loudness, rankScores, teamName } from '../site/measure.mjs';
+import { createMeter, levelPercent, rankReadings, rmsDbfs, savedReading, teamName } from '../site/measure.mjs';
 
 function run(samples, rate = 100) {
   const meter = createMeter(rate);
@@ -17,28 +17,39 @@ test('reports elapsed time without auto-stopping, and distinguishes silence from
   const { messages, result } = run(fill(1200, 0));
   assert.ok(messages.at(-1).seconds >= 11.9);
   assert.ok(messages.every(({ type }) => type !== 'result'));
-  assert.deepEqual(result, { type: 'result', score: 0, clipped: false, seconds: 12 });
+  assert.equal(messages.at(-1).dbfs, 'silence');
+  assert.deepEqual(result, { type: 'result', dbfs: 'silence', clipped: false, seconds: 12 });
   assert.equal(run([]).result.type, 'error');
 });
 
 test('compares average energy, independent of recording duration', () => {
   const even = run(fill(800, 0.1)).result;
   const burst = run([...fill(200, 0.1), ...fill(600, 0)]).result;
-  assert.equal(even.score, 67);
-  assert.equal(run(fill(43, 0.1)).result.score, even.score);
-  assert.equal(burst.score, 57);
-  assert.equal(loudness(0.0001, 100), 0);
+  assert.equal(even.dbfs, -20);
+  assert.equal(run(fill(43, 0.1)).result.dbfs, even.dbfs);
+  assert.equal(burst.dbfs, -26);
+  assert.equal(run(fill(80, 0.5)).messages[0].dbfs, -6);
+  assert.equal(rmsDbfs(1e-20, 1), -200);
+  assert.equal(levelPercent(-200), 0);
+  assert.equal(levelPercent(-45), 50);
 });
 
 test('flags clipped input without discarding the score', () => {
   const { result } = run(fill(250, -1));
-  assert.deepEqual(result, { type: 'result', score: 100, clipped: true, seconds: 2.5 });
+  assert.deepEqual(result, { type: 'result', dbfs: 0, clipped: true, seconds: 2.5 });
 });
 
 test('validates names and uses shared ranks for equal displayed scores', () => {
   assert.equal(teamName('  Team  Orbit  '), 'Team Orbit');
   assert.equal(teamName(' '.repeat(5)), '');
   assert.equal(teamName('x'.repeat(49)), '');
-  const rows = rankScores([{ name: 'C', score: 20 }, { name: 'A', score: 50 }, { name: 'B', score: 50 }]);
-  assert.deepEqual(rows.map(({ name, rank }) => [name, rank]), [['A', 1], ['B', 1], ['C', 3]]);
+});
+
+test('preserves legacy values without ranking them; ranks displayed dBFS with silence last', () => {
+  const legacy = savedReading({ score: 100, clipped: true });
+  assert.deepEqual(legacy, { dbfs: undefined, score: 100, clipped: true });
+  const silence = savedReading(JSON.parse(JSON.stringify({ dbfs: 'silence', score: null })));
+  const rows = rankReadings([{ name: 'Legacy', ...legacy }, { name: 'Silent', ...silence },
+    { name: 'A', dbfs: rmsDbfs(0.25, 1) }, { name: 'B', dbfs: rmsDbfs(0.251, 1) }, { name: 'C', dbfs: -200 }]);
+  assert.deepEqual(rows.map(({ name, rank }) => [name, rank]), [['A', 1], ['B', 1], ['C', 3], ['Silent', 4]]);
 });

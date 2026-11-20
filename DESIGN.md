@@ -173,7 +173,7 @@ The form language uses softly rounded rectangular panels, smaller rounded instru
 - **Style:** Both mastheads keep the Applausometer mark and title, with the supplied green University of Alberta logo on its original white background. Keep the two identities separate and let the university logo wrap below the controls at narrow widths.
 
 ### Stage Instrument
-The meter pairs a tabular elapsed clock with twenty discrete level segments and quiet/loud endpoints. The leaderboard uses directly comparable score bars on the same 0–100 scale. Presentation mode enlarges the stage and results and hides secondary management controls.
+The meter pairs a tabular elapsed clock with a live dBFS readout and twenty discrete level segments. The meter and leaderboard bars share a −90 to 0 dBFS scale. Presentation mode enlarges the stage and results and hides secondary management controls.
 
 ### Leaderboard
 The scoreboard is a bordered companion panel with a quiet header, compact three-column table, and a concise leader callout. The highest score is highlighted in amber; rank and score remain easy to scan without adding chart decoration.

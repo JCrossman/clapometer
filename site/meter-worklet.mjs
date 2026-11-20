@@ -1,4 +1,4 @@
-import { createMeter } from './measure.mjs?v=2';
+import { createMeter } from './measure.mjs?v=3';
 
 class CrowdMeter extends AudioWorkletProcessor {
   constructor() {

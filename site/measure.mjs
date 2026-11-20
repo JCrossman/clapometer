@@ -5,10 +5,22 @@ export function teamName(value) {
   return name.length <= MAX_NAME && !/[\p{Cc}\p{Cf}]/u.test(name) ? name : '';
 }
 
-export function loudness(energy, frames) {
-  if (!Number.isFinite(energy) || energy <= 0 || !Number.isFinite(frames) || frames <= 0) return 0;
-  const decibels = 10 * Math.log10(energy / frames);
-  return Math.round(Math.max(0, Math.min(100, (decibels + 60) * (100 / 60))));
+export function rmsDbfs(energy, frames) {
+  if (!Number.isFinite(energy) || energy < 0 || !Number.isFinite(frames) || frames <= 0) return undefined;
+  if (energy === 0) return 'silence';
+  return Math.round(100 * (Math.log10(energy) - Math.log10(frames))) / 10 || 0;
+}
+
+export function savedReading({ dbfs, score, clipped }) {
+  return {
+    dbfs: dbfs === 'silence' || Number.isFinite(dbfs) ? dbfs : undefined,
+    score: Number.isInteger(score) && score >= 0 && score <= 100 ? score : null,
+    clipped: clipped === true,
+  };
+}
+
+export function levelPercent(dbfs) {
+  return Number.isFinite(dbfs) ? Math.max(0, Math.min(100, (dbfs + 90) * 100 / 90)) : 0;
 }
 
 export function createMeter(rate) {
@@ -31,23 +43,26 @@ export function createMeter(rate) {
         if (Math.abs(sample) >= 0.99) clipped++;
       }
       if (blockFrames >= meterInterval) {
-        post({ type: 'level', level: loudness(blockEnergy, blockFrames), seconds: frames / rate });
+        post({ type: 'level', dbfs: rmsDbfs(blockEnergy, blockFrames), seconds: frames / rate });
         blockEnergy = 0;
         blockFrames = 0;
       }
     },
     result() {
-      return frames ? { type: 'result', score: loudness(energy, frames), clipped: clipped / frames >= 0.001, seconds: frames / rate }
-        : { type: 'error', message: 'No microphone input was received. Try again.' };
+      const dbfs = rmsDbfs(energy, frames);
+      return dbfs === undefined
+        ? { type: 'error', message: 'No usable microphone samples were received. Try again.' }
+        : { type: 'result', dbfs, clipped: clipped / frames >= 0.001, seconds: frames / rate };
     },
   };
 }
 
-export function rankScores(results) {
-  const sorted = [...results].sort((a, b) => b.score - a.score);
+export function rankReadings(results) {
+  const value = reading => reading.dbfs === 'silence' ? -Infinity : reading.dbfs;
+  const sorted = results.filter(reading => reading.dbfs !== undefined).sort((a, b) => value(b) - value(a));
   let rank = 0;
   return sorted.map((result, index) => {
-    if (index === 0 || result.score !== sorted[index - 1].score) rank = index + 1;
+    if (index === 0 || result.dbfs !== sorted[index - 1].dbfs) rank = index + 1;
     return { ...result, rank };
   });
 }
