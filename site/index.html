@@ -19,8 +19,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=10">
-  <link rel="stylesheet" href="./room.css?v=3">
-  <script type="module" src="./dashboard.mjs?v=4"></script>
+  <link rel="stylesheet" href="./room.css?v=4">
+  <script type="module" src="./dashboard.mjs?v=5"></script>
 </head>
 <body>
   <div class="shell room-shell">
@@ -146,6 +146,20 @@
       <div class="dialog-actions">
         <button class="secondary" value="cancel" autofocus>Cancel</button>
         <button id="confirm-action" class="primary" value="confirm">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <form id="edit-form" novalidate>
+      <h2 id="edit-title">Edit team name</h2>
+      <div class="entry edit-entry">
+        <label for="edit-name">Team name</label>
+        <input id="edit-name" type="text" maxlength="48" autocomplete="off" aria-describedby="edit-feedback" required>
+      </div>
+      <p id="edit-feedback" class="room-feedback" role="status"></p>
+      <div class="dialog-actions">
+        <button id="edit-cancel" class="secondary" type="button">Cancel</button>
+        <button class="primary" type="submit">Save name</button>
       </div>
     </form>
   </dialog>

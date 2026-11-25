@@ -8,7 +8,7 @@ Open [Clapometer](https://jcrossman.github.io/clapometer/) on your laptop or pho
 
 Teams and scores stay in this browser; they are not shared with teammates who open the link. Run the event in one tab. The old `/room.html` bookmark opens the same dashboard. Data from a localhost preview stays in that preview’s separate browser storage.
 
-Use **Remove** in the team roster to delete a team. There is no rename control; correct a name before measuring by removing and re-adding the team. **Clear scores** resets the leaderboard without removing the roster.
+Use **Edit** in the team roster to rename a team without changing its score. **Reset reading** clears only that team's saved result; **Remove** deletes the team. **Clear scores** resets the leaderboard without removing the roster. Leave Presentation view to manage teams.
 
 The GitHub Pages link is public even though the source repository is private.
 

@@ -61,6 +61,8 @@
   padding-block: .5rem;
 }
 .roster-name { flex: 1 1 8rem; font-weight: 650; overflow-wrap: anywhere; }
+.team-actions { display: flex; flex-wrap: wrap; gap: .25rem .75rem; }
+.edit-entry { margin-top: 1rem; }
 
 .presenting .room-management { display: none; }
 .presenting:has(#roster-empty[hidden]) .team-form,

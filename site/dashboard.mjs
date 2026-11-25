@@ -1,5 +1,6 @@
 import { levelPercent, rankReadings, savedReading, teamName } from './measure.mjs?v=3';
 import { connectMicrophone } from './microphone.mjs?v=3';
+import { clearReading, validateTeamName } from './teams.mjs?v=1';
 
 const $ = id => document.getElementById(id);
 // Keep the original storage keys so saved results survive the app rename.
@@ -11,7 +12,7 @@ const phaseLabels = { idle: 'Ready', arming: 'Starting mic', live: 'Measuring', 
 
 let teams = [];
 let savedRoster;
-let selectedId, active, microphone, pendingConfirmation;
+let selectedId, active, microphone, pendingConfirmation, editingTeam;
 let nextReadout = 0, roundId = 0;
 let lit = 0;
 const segments = Array.from({ length: 20 }, () => {
@@ -182,17 +183,27 @@ function renderTeams() {
   $('reset').disabled = Boolean(active) || !teams.some(hasResult);
   $('teams').replaceChildren(...teams.map(item => {
     const row = document.createElement('li');
+    row.dataset.teamId = item.id;
     const name = document.createElement('span');
     name.className = 'roster-name';
     name.textContent = item.name;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'text-button';
-    button.textContent = 'Remove';
-    button.setAttribute('aria-label', `Remove ${item.name}`);
-    button.disabled = Boolean(active);
-    button.addEventListener('click', () => remove(item));
-    row.append(name, button);
+    const actions = document.createElement('div');
+    actions.className = 'team-actions';
+    for (const [label, action, disabled] of [
+      ['Edit', editTeam, false],
+      ['Reset reading', resetTeam, !hasResult(item)],
+      ['Remove', remove, false],
+    ]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'text-button';
+      button.textContent = label;
+      button.setAttribute('aria-label', `${label} ${item.name}`);
+      button.disabled = Boolean(active) || disabled;
+      button.addEventListener('click', () => action(item));
+      actions.append(button);
+    }
+    row.append(name, actions);
     return row;
   }));
 }
@@ -362,6 +373,57 @@ dialog.addEventListener('close', () => {
   if (dialog.returnValue === 'confirm' && !active) callback?.();
 });
 
+function focusTeamEdit(team) {
+  document.querySelector(`[data-team-id="${team.id}"] .team-actions button`)?.focus({ preventScroll: true });
+}
+
+function editTeam(team) {
+  editingTeam = team;
+  $('edit-name').value = team.name;
+  $('edit-name').removeAttribute('aria-invalid');
+  $('edit-feedback').textContent = '';
+  $('edit-feedback').removeAttribute('data-error');
+  $('edit-dialog').showModal();
+  $('edit-name').focus();
+  $('edit-name').select();
+}
+
+$('edit-cancel').addEventListener('click', () => $('edit-dialog').close());
+$('edit-dialog').addEventListener('close', () => { editingTeam = undefined; });
+$('edit-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (!editingTeam || active) return;
+  const input = $('edit-name');
+  const { name, error } = validateTeamName(input.value, teams, editingTeam);
+  if (error) {
+    input.setAttribute('aria-invalid', 'true');
+    $('edit-feedback').textContent = error;
+    $('edit-feedback').setAttribute('data-error', '');
+    input.focus();
+    return;
+  }
+  const team = editingTeam;
+  team.name = name;
+  save();
+  $('edit-dialog').close();
+  renderScores();
+  renderTeams();
+  show('idle', `Team name updated to ${name}.`);
+  focusTeamEdit(team);
+});
+
+function resetTeam(team) {
+  confirmAction('Reset reading?', `Clear the saved reading for ${team.name}? This cannot be undone.`, 'Reset reading', () => {
+    clearReading(team);
+    save();
+    renderScores();
+    renderTeams();
+    elapsed(0);
+    show('idle', `Reading cleared for ${team.name}.`);
+    focusTeamEdit(team);
+  });
+}
+
 function remove(team) {
   confirmAction('Remove team?', `Remove ${team.name}${hasResult(team) ? ' and their result' : ''}?`, 'Remove team', () => {
     teams = teams.filter(item => item !== team);
@@ -378,11 +440,11 @@ $('team-form').addEventListener('submit', event => {
   event.preventDefault();
   if (active) return;
   const input = $('team-name');
-  const name = teamName(input.value);
+  const { name, error } = validateTeamName(input.value, teams);
   const feedback = $('team-feedback');
-  if (!name || teams.some(team => team.name.toLowerCase() === name.toLowerCase())) {
+  if (error) {
     input.setAttribute('aria-invalid', 'true');
-    feedback.textContent = name ? 'That team is already on the roster.' : 'Enter a valid team name, up to 48 characters.';
+    feedback.textContent = error;
     feedback.setAttribute('data-error', '');
     input.focus();
     return;
@@ -403,11 +465,7 @@ $('team-form').addEventListener('submit', event => {
 
 $('reset').addEventListener('click', () => {
   confirmAction('Clear all scores?', 'This resets the leaderboard and keeps the team roster. It cannot be undone.', 'Clear scores', () => {
-    for (const team of teams) {
-      team.score = null;
-      delete team.dbfs;
-      team.clipped = false;
-    }
+    for (const team of teams) clearReading(team);
     save();
     renderScores();
     renderTeams();
