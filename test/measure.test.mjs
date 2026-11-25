@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createMeter, levelPercent, rankReadings, rmsDbfs, savedReading, teamName } from '../site/measure.mjs';
+import { clapScore, createMeter, levelPercent, rankReadings, rmsDbfs, savedReading, teamName } from '../site/measure.mjs';
 
 function run(samples, rate = 100) {
   const meter = createMeter(rate);
@@ -37,6 +37,14 @@ test('compares average energy, independent of recording duration', () => {
 test('flags clipped input without discarding the score', () => {
   const { result } = run(fill(250, -1));
   assert.deepEqual(result, { type: 'result', dbfs: 0, clipped: true, seconds: 2.5 });
+});
+
+test('maps dBFS to bounded rounded Clap Scores without changing rank order', () => {
+  for (const [dbfs, score] of [['silence', 0], [-200, 0], [-60, 0], [-59.7, 1], [-59.6, 1], [-30, 50], [-0.3, 100], [0, 100], [5, 100], [undefined, undefined]]) {
+    assert.equal(clapScore(dbfs), score);
+  }
+  const rows = rankReadings([{ dbfs: -30.1 }, { dbfs: -30 }, { dbfs: -30 }, { dbfs: 'silence' }]);
+  assert.deepEqual(rows.map(row => [clapScore(row.dbfs), row.rank]), [[50, 1], [50, 1], [50, 3], [0, 4]]);
 });
 
 test('validates names and uses shared ranks for equal displayed scores', () => {

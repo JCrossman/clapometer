@@ -1,4 +1,4 @@
-import { levelPercent, rankReadings, savedReading, teamName } from './measure.mjs?v=3';
+import { clapScore, levelPercent, rankReadings, savedReading, teamName } from './measure.mjs?v=4';
 import { connectMicrophone } from './microphone.mjs?v=3';
 import { clearReading, validateTeamName } from './teams.mjs?v=1';
 
@@ -77,12 +77,18 @@ function load() {
   }
 }
 
-function show(phase, cue, name = '') {
+function show(phase, cue, name = '', detail = '') {
   $('stage').dataset.phase = $('round-state').dataset.phase = phase;
   $('round-state').textContent = phaseLabels[phase];
   $('stage-team').hidden = !name;
   $('stage-team').textContent = name;
   $('cue').textContent = cue;
+  if (detail) {
+    const secondary = document.createElement('span');
+    secondary.className = 'result-detail';
+    secondary.textContent = ` ${detail}`;
+    $('cue').append(secondary);
+  }
 }
 
 function elapsed(seconds) {
@@ -111,17 +117,25 @@ function showLevel(dbfs) {
 
 function renderScores() {
   const ranked = rankReadings(teams);
-  $('score-count').textContent = `${ranked.length} of ${teams.length} in dBFS`;
+  $('score-count').textContent = `${ranked.length} of ${teams.length} scored`;
   $('empty').hidden = teams.length > 0;
   $('standings').hidden = !teams.length;
   const leaders = ranked.filter(team => team.rank === 1).length;
   const final = ranked.length === teams.length;
   const pending = teams.filter(team => team.dbfs === undefined);
   $('legacy-note').hidden = !pending.some(team => team.score !== null);
-  $('leader-callout').textContent = !leaders ? 'No dBFS readings yet' : ranked[0].dbfs === 'silence'
-    ? 'No signal in measured rounds' : leaders > 1
-    ? `${final ? 'Final tie' : 'Tie for the lead'}: ${ranked.filter(team => team.rank === 1).map(team => team.name).join(', ')}`
-    : `${final ? 'Winner' : 'Current leader'}: ${ranked[0].name}`;
+  $('leader-callout').textContent = !leaders ? 'No Clap Scores yet' : ranked[0].dbfs === 'silence'
+    ? '0/100 · No signal in measured rounds' : leaders > 1
+    ? `${final ? 'Final tie' : 'Tie for the lead'}: ${ranked.filter(team => team.rank === 1).map(team => team.name).join(', ')} · ${clapScore(ranked[0].dbfs)}/100`
+    : `${final ? 'Winner' : 'Current leader'}: ${ranked[0].name} · ${clapScore(ranked[0].dbfs)}/100`;
+  const scoreRanks = new Map();
+  let roundedRanks = false;
+  for (const team of ranked) {
+    const score = clapScore(team.dbfs);
+    if (scoreRanks.has(score) && scoreRanks.get(score) !== team.rank) roundedRanks = true;
+    scoreRanks.set(score, team.rank);
+  }
+  $('rounding-note').hidden = !roundedRanks;
   const rankCounts = new Map();
   for (const { rank } of ranked) rankCounts.set(rank, (rankCounts.get(rank) ?? 0) + 1);
   $('results').replaceChildren(...[...ranked, ...pending].map(({ rank, name, dbfs, score, clipped }) => {
@@ -135,12 +149,17 @@ function renderScores() {
       scoreCell.className = 'unmeasured';
       scoreCell.textContent = score === null ? 'Not measured' : `${score}/100 · Legacy`;
     } else {
-      scoreCell.textContent = formatDbfs(dbfs);
+      const scoreValue = clapScore(dbfs);
+      scoreCell.textContent = `${scoreValue}/100`;
+      const detail = document.createElement('span');
+      detail.className = 'result-detail';
+      detail.textContent = dbfs === 'silence' ? 'Silence' : `${formatDbfs(dbfs)} dBFS`;
+      scoreCell.append(detail);
       const track = document.createElement('span');
       const fill = document.createElement('span');
       track.className = 'score-track';
       track.setAttribute('aria-hidden', 'true');
-      fill.style.width = `${levelPercent(dbfs)}%`;
+      fill.style.width = `${scoreValue}%`;
       track.append(fill);
       teamCell.append(track);
     }
@@ -302,8 +321,8 @@ async function enableMic() {
       selectedId = undefined;
       const saved = save();
       elapsed(data.seconds);
-      const result = data.dbfs === 'silence' ? 'no signal (digital silence)' : `${formatDbfs(data.dbfs)} dBFS average`;
-      show('done', `${team.name}: ${result}.${data.clipped ? ' The microphone clipped.' : ''}${saved ? '' : ' Result is only on this page.'}`);
+      const detail = data.dbfs === 'silence' ? 'No signal (digital silence).' : `${formatDbfs(data.dbfs)} dBFS average.`;
+      show('done', `${team.name}: Clap Score ${clapScore(data.dbfs)}/100.${data.clipped ? ' The microphone clipped.' : ''}${saved ? '' : ' Result is only on this page.'}`, '', detail);
       micStatus('On · Not scoring');
       renderScores();
       renderTeams();

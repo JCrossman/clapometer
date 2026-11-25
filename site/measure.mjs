@@ -23,6 +23,13 @@ export function levelPercent(dbfs) {
   return Number.isFinite(dbfs) ? Math.max(0, Math.min(100, (dbfs + 90) * 100 / 90)) : 0;
 }
 
+export function clapScore(dbfs) {
+  if (dbfs === 'silence') return 0;
+  if (!Number.isFinite(dbfs)) return undefined;
+  // Avoid floating-point error at half-point boundaries.
+  return Math.round(Math.max(0, Math.min(1, (dbfs + 60) / 60)) * 100 + 1e-12);
+}
+
 export function createMeter(rate) {
   let frames = 0;
   let energy = 0;

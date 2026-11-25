@@ -41,6 +41,7 @@
 .score-track { display: block; height: .45rem; margin-top: .45rem; border-radius: .375rem; background: var(--instrument); overflow: hidden; }
 .score-track span { display: block; height: 100%; background: var(--muted); }
 .leading .score-track span { background: var(--amber); }
+.result-detail { display: block; color: var(--muted); font-size: .75rem; font-weight: 500; }
 .clip-note { display: block; color: var(--muted); font-size: .75rem; font-weight: 500; }
 
 .team-form { margin-top: 1rem; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; align-items: end; }

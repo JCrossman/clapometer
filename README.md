@@ -30,7 +30,7 @@ GitHub Pages publishes only `site/`. If you host it elsewhere, use HTTPS and ser
 
 ## Scoring and fairness
 
-The live meter and leaderboard show **dBFS**: decibels relative to the microphone's digital full scale, not calibrated room dB SPL. Closer to 0 is louder; 0 dBFS is full scale, not silence. The round result uses average squared sample amplitude between Start and Stop and excludes the microphone check. Use similar durations for fair comparisons. The shared bars span −90 to 0 dBFS; weaker signals still show the actual number. Equal displayed readings tie, and silence is distinct from no measurement.
+The leaderboard shows a **Clap Score** from 0 to 100: higher is louder. It converts the average microphone level between Start and Stop, excluding the microphone check: −60 dBFS or quieter scores 0, and 0 dBFS scores 100, with a linear scale in between. The score is device-relative, not calibrated room dB SPL. The live meter still shows dBFS from −90 to 0; 0 dBFS is full scale, not silence. Use similar durations for fair comparisons. Ranks use the average dBFS shown beneath each score, so different readings can have the same rounded Clap Score but different ranks. Equal dBFS readings tie; silence scores 0 and is distinct from no measurement.
 
 Old 0–100 scores are retained as unranked legacy scores. Select a team to remeasure it in dBFS. Cancelling, closing, or hiding the page during a measurement discards that attempt without replacing the previous result.
 

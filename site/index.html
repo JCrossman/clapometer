@@ -19,8 +19,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css?v=11">
-  <link rel="stylesheet" href="./room.css?v=4">
-  <script type="module" src="./dashboard.mjs?v=5"></script>
+  <link rel="stylesheet" href="./room.css?v=5">
+  <script type="module" src="./dashboard.mjs?v=6"></script>
 </head>
 <body>
   <div class="shell room-shell">
@@ -85,7 +85,7 @@
           </div>
           <button type="button" class="secondary" id="mic-toggle">Enable microphone</button>
         </div>
-        <p class="round-note">dBFS is device-relative, not room dB SPL. Closer to 0 is louder. Use the same mic and placement for each team.</p>
+        <p class="round-note">A higher Clap Score means a louder reaction. Use the same mic and placement for each team.</p>
         <noscript><p class="warning">Enable JavaScript to use the microphone and scoreboard.</p></noscript>
       </section>
 
@@ -101,9 +101,10 @@
         </div>
         <div id="standings" hidden>
           <p id="leader-callout" class="leader-callout" role="status"></p>
-          <p id="legacy-note" class="legacy-note" hidden>Legacy scores are unranked. Select those teams to remeasure in dBFS.</p>
-          <table aria-label="Team average microphone levels in dBFS">
-            <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Avg dBFS</th></tr></thead>
+          <p id="legacy-note" class="legacy-note" hidden>Legacy scores use a different scale and are unranked. Select those teams to remeasure.</p>
+          <p id="rounding-note" class="legacy-note" hidden>Scores are rounded; ranks use average dBFS.</p>
+          <table aria-label="Team Clap Scores and average microphone levels">
+            <thead><tr><th scope="col">Rank</th><th scope="col">Team</th><th scope="col">Clap Score</th></tr></thead>
             <tbody id="results"></tbody>
           </table>
         </div>
@@ -126,7 +127,8 @@
     <footer class="dashboard-footer">
       <details class="room-management">
         <summary>How scoring works</summary>
-        <p>dBFS means decibels relative to the microphone’s digital full scale. A reading of 0.0 dBFS is at full scale, not silence. The result is calculated from average signal energy between Start and Stop. Bars share a −90 to 0 dBFS scale; quieter signals still show their actual readings.</p>
+        <p>Clap Score is a device-relative 0–100 scale: higher means louder. It is calculated from average microphone level between Start and Stop. −60 dBFS or quieter scores 0; 0 dBFS scores 100. Scores are rounded, so ranks use the average dBFS shown beneath them; equal dBFS readings tie.</p>
+        <p>dBFS measures the microphone’s digital signal, not room sound pressure. The live meter spans −90 to 0 dBFS. A reading of 0 dBFS is full scale, not silence.</p>
         <p>Your audio stays on this device. Only teams and scores are saved. If a calling app such as Teams is using or processing the microphone, test your sharing setup before the vote.</p>
       </details>
       <div class="footer-branding">
