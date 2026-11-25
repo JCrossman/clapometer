@@ -174,7 +174,7 @@ The form language uses softly rounded rectangular panels, smaller rounded instru
 - **Footer credit:** “Built with GitHub Copilot” is centered independently of the right-aligned Microsoft logo and followed by the unmodified `GitHub Logos/SVG/GitHub_Invertocat_White_Clearspace.svg` from the [official GitHub logo bundle](https://brand.github.com/GitHub_Logos.zip). At narrow widths the credit sits centered below the Microsoft logo.
 
 ### Stage Instrument
-The meter pairs a tabular elapsed clock with a live dBFS readout and twenty discrete level segments. The meter and leaderboard bars share a −90 to 0 dBFS scale. Lit segments 1–13 are green, 14–17 are gold, and 18–20 are red; they indicate relative digital signal level, not room volume or hearing safety. Presentation mode enlarges the stage and results and hides secondary management controls.
+The meter pairs a tabular elapsed clock with a live dBFS readout and twenty discrete level segments. The meter and leaderboard bars share a −90 to 0 dBFS scale. Lit segments 1–10 are green, 11–15 are gold, and 16–20 are red; they indicate relative digital signal level, not room volume or hearing safety. Presentation mode enlarges the stage and results and hides secondary management controls.
 
 ### Leaderboard
 The scoreboard is a bordered companion panel with a quiet header, compact three-column table, and a concise leader callout. The highest score is highlighted in amber; rank and score remain easy to scan without adding chart decoration.

@@ -69,8 +69,8 @@ h2 { font-size: 1.125rem; line-height: 1.2; letter-spacing: -.02em; }
 .segments { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: .15rem; height: 2.15rem; margin-block: .4rem .2rem; }
 .segment { border-radius: 2px; background: #30503d; }
 .segment.on { background: #65cf82; }
-.segment.on:nth-child(n+14) { background: var(--amber); }
-.segment.on:nth-child(n+18) { background: #f27866; }
+.segment.on:nth-child(n+11) { background: var(--amber); }
+.segment.on:nth-child(n+16) { background: #f27866; }
 .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: .6875rem; }
 .cue { min-height: 3em; display: flex; align-items: center; color: var(--muted); font-size: .9375rem; margin-block: .375rem .625rem; overflow-wrap: anywhere; }
 .console[data-phase="live"] .cue { color: var(--amber); font-weight: 700; }
