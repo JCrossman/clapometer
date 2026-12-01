@@ -48,6 +48,6 @@ node --test
 
 ## License and brand assets
 
-No license has been selected for the project source. Contact the repository owner before copying, modifying, or redistributing it.
+The original project code is available under the [MIT License](LICENSE). Third-party branding and branded imagery, including the logos and share card described below, are not covered by that license.
 
 The University of Alberta emblem was supplied for this event. The [Microsoft logo](https://github.com/microsoft/opensource.microsoft.com/blob/main/src/assets/images/Microsoft-logo-white.svg) and [GitHub Invertocat](https://brand.github.com/GitHub_Logos.zip) are third-party brand assets, also present in the share-card artwork. Their inclusion does not grant permission to reuse them. Before publishing or redistributing, the owner should confirm applicable permissions for each use with the respective rights holders; see [University of Alberta's trademark policy](https://www.ualberta.ca/en/alfresco/uappol/externalrelations/trademarks-and-licensing/policy/trademarks-and-licensing-policy.pdf), [Microsoft's trademark guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks), and [GitHub's logo guidance](https://brand.github.com/foundations/logo).
