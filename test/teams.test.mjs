@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { clearReading, validateTeamName } from '../site/teams.mjs';
+import { clearReading, readRoster, validateTeamName } from '../site/teams.mjs';
+
+test('rejects invalid saved rosters instead of discarding entries', () => {
+  const team = { id: 'a'.repeat(32), name: 'Team A', dbfs: -12, score: null, clipped: true };
+  assert.deepEqual(readRoster(JSON.stringify([team])), [team]);
+  assert.deepEqual(readRoster(null), []);
+  for (const raw of ['{broken', '{}', JSON.stringify([team, { id: 'invalid', name: 'Team B' }]),
+    JSON.stringify([team, { ...team, id: 'b'.repeat(32) }]), JSON.stringify([team, { ...team, name: 'Team B' }]),
+    JSON.stringify([{ ...team, dbfs: null }]), JSON.stringify([{ ...team, score: '42' }]),
+    JSON.stringify([{ ...team, clipped: 'true' }])]) {
+    assert.throws(() => readRoster(raw));
+  }
+});
 
 test('validates names for both editing and adding without treating the team itself as a duplicate', () => {
   const a = { name: 'Team A' }, b = { name: 'Team B' };

@@ -1,6 +1,6 @@
-import { clapScore, levelPercent, rankReadings, savedReading, teamName } from './measure.mjs?v=4';
+import { clapScore, levelPercent, rankReadings, teamName } from './measure.mjs?v=4';
 import { connectMicrophone } from './microphone.mjs?v=3';
-import { clearReading, validateTeamName } from './teams.mjs?v=1';
+import { clearReading, readRoster, validateTeamName } from './teams.mjs?v=2';
 
 const $ = id => document.getElementById(id);
 // Keep the original storage keys so saved results survive the app rename.
@@ -12,6 +12,7 @@ const phaseLabels = { idle: 'Ready', arming: 'Starting mic', live: 'Measuring', 
 
 let teams = [];
 let savedRoster;
+let rosterUnreadable = false;
 let selectedId, active, microphone, pendingConfirmation, editingTeam;
 let nextReadout = 0, roundId = 0;
 let lit = 0;
@@ -23,6 +24,7 @@ const segments = Array.from({ length: 20 }, () => {
 $('segments').replaceChildren(...segments);
 
 function save() {
+  if (rosterUnreadable) return false;
   try {
     if (localStorage.getItem(storageKey) !== savedRoster) {
       $('storage-warning').textContent = 'Another tab changed the saved roster. This change is only on this page. Reload to use the saved roster.';
@@ -43,21 +45,19 @@ function save() {
 function load() {
   try {
     savedRoster = localStorage.getItem(storageKey);
-    const saved = JSON.parse(savedRoster ?? '[]');
-    if (!Array.isArray(saved)) throw new Error('Invalid roster');
-    const ids = new Set(), names = new Set();
-    teams = saved.filter(team => {
-      if (!team || typeof team.id !== 'string' || !/^[0-9a-f]{32}$/.test(team.id) || !teamName(team.name) || teamName(team.name) !== team.name) return false;
-      const key = team.name.toLowerCase();
-      if (ids.has(team.id) || names.has(key)) return false;
-      ids.add(team.id);
-      names.add(key);
-      return true;
-    }).map(team => ({ id: team.id, name: team.name, ...savedReading(team) }));
+    teams = readRoster(savedRoster);
     $('save-note').textContent = 'Teams and scores stay in this browser.';
+  } catch {
+    rosterUnreadable = true;
+    $('save-note').textContent = 'Saved roster could not be loaded.';
+    $('storage-warning').textContent = 'The saved roster could not be read safely. Changes will not be saved. Restore a valid roster, then reload.';
+    return;
+  }
+  try {
     if (localStorage.getItem(importedKey)) return;
     const solo = JSON.parse(localStorage.getItem('applausometer.solo.v1') ?? '[]');
     if (!Array.isArray(solo)) throw new Error('Invalid standalone results');
+    const names = new Set(teams.map(team => team.name.toLowerCase()));
     let imported = false;
     for (const row of solo) {
       const original = teamName(row?.name);

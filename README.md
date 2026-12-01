@@ -10,7 +10,7 @@ Teams and scores stay in this browser; they are not shared with teammates who op
 
 Use **Edit** in the team roster to rename a team without changing its score. **Reset reading** clears only that team's saved result; **Remove** deletes the team. **Clear scores** resets the leaderboard without removing the roster. Leave Presentation view to manage teams.
 
-The GitHub Pages link is public even though the source repository is private.
+The GitHub Pages link is public. Publishing the source repository is a separate decision.
 
 The public link-preview image is `site/share-card.png`. To update it, render `artwork/share-card.html` at 1200 × 630 CSS pixels at 1× scale and check that the image and Open Graph metadata in `site/index.html` agree.
 
@@ -36,6 +36,8 @@ Old 0–100 scores are retained as unranked legacy scores. Select a team to reme
 
 Keep the same device, browser, microphone, and location for the entire vote. This measures crowd noise, including cheering and speech, not just applause. The app asks the browser to disable gain control, noise suppression, and echo cancellation, but devices may still process the input. A clipping flag means the signal hit the microphone's upper limit often enough that a loud result may be less reliable.
 
+If the saved roster cannot be read safely, the app leaves it untouched and does not save changes in that tab. Restore a valid roster in browser storage before reloading. Browser storage can be lost when site data is cleared, so do not rely on it as a long-term backup.
+
 ## Tests
 
 Run the scoring tests with a current Node.js release:
@@ -43,3 +45,9 @@ Run the scoring tests with a current Node.js release:
 ```sh
 node --test
 ```
+
+## License and brand assets
+
+No license has been selected for the project source. Contact the repository owner before copying, modifying, or redistributing it.
+
+The University of Alberta emblem was supplied for this event. The [Microsoft logo](https://github.com/microsoft/opensource.microsoft.com/blob/main/src/assets/images/Microsoft-logo-white.svg) and [GitHub Invertocat](https://brand.github.com/GitHub_Logos.zip) are third-party brand assets, also present in the share-card artwork. Their inclusion does not grant permission to reuse them. Before publishing or redistributing, the owner should confirm applicable permissions for each use with the respective rights holders; see [University of Alberta's trademark policy](https://www.ualberta.ca/en/alfresco/uappol/externalrelations/trademarks-and-licensing/policy/trademarks-and-licensing-policy.pdf), [Microsoft's trademark guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks), and [GitHub's logo guidance](https://brand.github.com/foundations/logo).
