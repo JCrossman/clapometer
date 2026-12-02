@@ -30,7 +30,6 @@ button:disabled { cursor: default; }
 .masthead h1 { font-size: 1.5rem; letter-spacing: -.035em; line-height: 1.1; }
 .mast-brand { display: flex; align-items: center; gap: .75rem; min-width: 0; }
 .mast-brand img { flex: none; }
-.mast-title p { margin-top: .25rem; color: #23462d; font-size: .75rem; font-weight: 750; letter-spacing: .065em; text-transform: uppercase; }
 .masthead a:hover { color: var(--ink); }
 .masthead :focus-visible { outline-color: var(--instrument); }
 a { color: var(--text); text-underline-offset: .2em; }
@@ -126,9 +125,6 @@ dialog p { color: var(--muted); margin-block: .75rem 1rem; }
 
 @media (max-width: 32rem) {
   .masthead h1 { font-size: 1.25rem; }
-}
-@media (max-width: 22rem) {
-  .mast-title p { font-size: .6875rem; letter-spacing: .05em; }
 }
 @media (min-width: 48rem) {
   .shell { padding: 2.5rem 1.5rem; }

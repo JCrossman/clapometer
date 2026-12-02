@@ -1,6 +1,6 @@
 ---
 name: Clapometer
-description: A stage-ready crowd meter in the Climate + Health Hackathon colors.
+description: A stage-ready crowd meter in forest green and gold.
 colors:
   page: "#122a20"
   surface: "#19392a"
@@ -11,7 +11,6 @@ colors:
   amber: "#edcc43"
   ink: "#141807"
   danger: "#ffc1af"
-  event-green: "#23462d"
   signal-idle: "#30503d"
   control-outline: "#6c8c75"
   primary-hover: "#ffe478"
@@ -85,21 +84,21 @@ components:
 
 **Creative North Star: "The Stage Console"**
 
-Clapometer is a working instrument for a live room: a large, legible clock and segmented level meter lead, while the leaderboard supports the decision after each round. The Climate + Health Hackathon banner supplies the gold masthead, near-black title, tracked event name, and green palette. The forest-green work area keeps controls and live readings easy to find on a phone or from across a room.
+Clapometer is a working instrument for a live room: a large, legible clock and segmented level meter lead, while the leaderboard supports the decision after each round. The gold masthead, near-black title, and green palette frame the instrument. The forest-green work area keeps controls and live readings easy to find on a phone or from across a room.
 
 The room display extends the same console, palette, and system type into a larger stage view. Its team name, timer, and meter scale up for presentation, while management controls recede when presentation mode is active. The interface remains an instrument first, not a decorative dashboard.
 
 **Key Characteristics:**
 - Forest-green surfaces with sage rules keep the live instrument legible.
-- Hackathon gold owns the masthead, leading score, and primary action; the live meter progresses from green through gold to red.
+- Stage gold owns the masthead, leading score, and primary action; the live meter progresses from green through gold to red.
 - A segmented meter, tabular timer, and compact scoreboard make the round readable at a glance.
 
 ## Colors
 
-The palette pairs forest-green surfaces and warm white text with hackathon gold; muted sage supports secondary information, and soft apricot marks errors.
+The palette pairs forest-green surfaces and warm white text with stage gold; muted sage supports secondary information, and soft apricot marks errors.
 
 ### Primary
-- **Hackathon Gold:** The masthead field, primary action, live/countdown states, middle meter segments, and leading scores.
+- **Stage Gold:** The masthead field, primary action, live/countdown states, middle meter segments, and leading scores.
 
 ### Neutral
 - **Deep Forest:** The page canvas behind the working surfaces.
@@ -108,7 +107,7 @@ The palette pairs forest-green surfaces and warm white text with hackathon gold;
 - **Sage Rule:** Thin dividers and outlines separating adjacent parts of the console.
 - **Warm White:** Primary text and high-priority links on dark green.
 - **Muted Sage:** Labels, supporting copy, idle states, and secondary counts.
-- **Warm Ink:** Title and primary action text on gold; secondary masthead text uses Event Green.
+- **Warm Ink:** Title and primary action text on gold.
 
 ### Named Rules
 **The Signal-Not-Decoration Rule.** Outside the masthead, gold marks a live or leading state and the primary action; keep passive structure in the forest-green neutrals.
@@ -170,7 +169,7 @@ The form language uses softly rounded rectangular panels, smaller rounded instru
 - **Error / Read-only:** Invalid fields use the soft danger color for their border; read-only fields return to the quiet panel rule.
 
 ### Navigation
-- **Style:** The masthead keeps the Clapometer mark and title on the hackathon-gold background.
+- **Style:** The masthead keeps the Clapometer mark and title on the gold background.
 - **Footer credit:** “Built with GitHub Copilot” is centered and followed by the unmodified `GitHub Logos/SVG/GitHub_Invertocat_White_Clearspace.svg` from the [official GitHub logo bundle](https://brand.github.com/GitHub_Logos.zip).
 
 ### Stage Instrument
