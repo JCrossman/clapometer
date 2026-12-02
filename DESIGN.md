@@ -170,8 +170,8 @@ The form language uses softly rounded rectangular panels, smaller rounded instru
 - **Error / Read-only:** Invalid fields use the soft danger color for their border; read-only fields return to the quiet panel rule.
 
 ### Navigation
-- **Style:** The masthead keeps the Clapometer mark and title alongside the supplied University of Alberta botanical emblem. Its transparent artwork sits on a rounded tile in pale hackathon gold (`#f7e28a`). The [official transparent Microsoft logo](https://github.com/microsoft/opensource.microsoft.com/blob/main/src/assets/images/Microsoft-logo-white.svg) sits directly on the dark green footer in both host and Presentation views, without a badge.
-- **Footer credit:** “Built with GitHub Copilot” is centered independently of the right-aligned Microsoft logo and followed by the unmodified `GitHub Logos/SVG/GitHub_Invertocat_White_Clearspace.svg` from the [official GitHub logo bundle](https://brand.github.com/GitHub_Logos.zip). At narrow widths the credit sits centered below the Microsoft logo.
+- **Style:** The masthead keeps the Clapometer mark and title on the hackathon-gold background.
+- **Footer credit:** “Built with GitHub Copilot” is centered and followed by the unmodified `GitHub Logos/SVG/GitHub_Invertocat_White_Clearspace.svg` from the [official GitHub logo bundle](https://brand.github.com/GitHub_Logos.zip).
 
 ### Stage Instrument
 The meter pairs a tabular elapsed clock with a live dBFS readout and twenty discrete level segments on a −90 to 0 dBFS scale. Lit segments 1–10 are green, 11–15 are gold, and 16–20 are red; they indicate relative digital signal level, not room volume or hearing safety. Leaderboard bars reflect the 0–100 Clap Score, with average dBFS shown beneath it. Presentation mode enlarges the stage and results and hides secondary management controls.

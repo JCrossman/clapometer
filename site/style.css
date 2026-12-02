@@ -31,11 +31,6 @@ button:disabled { cursor: default; }
 .mast-brand { display: flex; align-items: center; gap: .75rem; min-width: 0; }
 .mast-brand img { flex: none; }
 .mast-title p { margin-top: .25rem; color: #23462d; font-size: .75rem; font-weight: 750; letter-spacing: .065em; text-transform: uppercase; }
-.university-logo {
-  display: block; flex: none; width: 3.5rem; height: auto;
-  padding: .1875rem; border-radius: .375rem;
-  background: #f7e28a;
-}
 .masthead a:hover { color: var(--ink); }
 .masthead :focus-visible { outline-color: var(--instrument); }
 a { color: var(--text); text-underline-offset: .2em; }
@@ -118,10 +113,9 @@ tr.leading td:last-child { color: var(--amber); font-weight: 750; }
 .text-button:disabled { color: var(--muted); text-decoration: none; }
 footer { margin-top: .75rem; color: var(--muted); font-size: .875rem; }
 .dashboard-footer { margin-top: 1.25rem; padding-block-start: .75rem; border-top: 1px solid var(--line); }
-.footer-branding { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: ". credit microsoft"; align-items: center; gap: .5rem 1rem; }
-.copilot-credit { grid-area: credit; justify-self: center; display: flex; align-items: center; }
+.footer-branding { display: flex; justify-content: center; }
+.copilot-credit { display: flex; align-items: center; }
 .copilot-credit img { flex: none; }
-.microsoft-logo { grid-area: microsoft; justify-self: end; display: block; width: 7.5rem; height: auto; }
 summary { min-height: 2.75rem; width: fit-content; padding-block: .7rem; color: var(--text); cursor: pointer; font-weight: 650; }
 summary:hover { color: var(--amber); }
 details p { max-width: 66ch; margin-bottom: .75rem; }
@@ -130,13 +124,8 @@ dialog::backdrop { background: #09180fd6; }
 dialog p { color: var(--muted); margin-block: .75rem 1rem; }
 .dialog-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: end; }
 
-@media (max-width: 36rem) {
-  .footer-branding { grid-template-columns: minmax(0, 1fr); grid-template-areas: "microsoft" "credit"; }
-}
 @media (max-width: 32rem) {
   .masthead h1 { font-size: 1.25rem; }
-  .university-logo { width: 2.75rem; }
-  .microsoft-logo { width: 6rem; }
 }
 @media (max-width: 22rem) {
   .mast-title p { font-size: .6875rem; letter-spacing: .05em; }
