@@ -10,7 +10,7 @@ Teams and scores stay in this browser; they are not shared with teammates who op
 
 Use **Edit** in the team roster to rename a team without changing its score. **Reset reading** clears only that team's saved result; **Remove** deletes the team. **Clear scores** resets the leaderboard without removing the roster. Leave Presentation view to manage teams.
 
-The GitHub Pages link is public. Publishing the source repository is a separate decision.
+The GitHub Pages app and its source repository are public.
 
 The public link-preview image is `site/share-card.png`. To update it, render `artwork/share-card.html` at 1200 × 630 CSS pixels at 1× scale and check that the image and Open Graph metadata in `site/index.html` agree.
 
@@ -50,4 +50,4 @@ node --test
 
 The original project code is available under the [MIT License](LICENSE). Third-party branding is not covered by that license.
 
-The [GitHub Invertocat](https://brand.github.com/GitHub_Logos.zip) is a third-party brand asset. Its inclusion does not grant permission to reuse it; see [GitHub's logo guidance](https://brand.github.com/foundations/logo). Previous Git history contains other third-party branding that is not covered by the MIT License.
+The [GitHub Invertocat](https://brand.github.com/GitHub_Logos.zip) is a third-party brand asset. Its inclusion does not grant permission to reuse it; see [GitHub's logo guidance](https://brand.github.com/foundations/logo). Previous Git history contains references to other third-party branding that is not covered by the MIT License.
